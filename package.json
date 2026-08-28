@@ -1,0 +1,12 @@
+{
+  "name": "my-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint"
+  },
+  "dependencies": {
+    "lucide-react": "^1.31.0"
+  }
+}
