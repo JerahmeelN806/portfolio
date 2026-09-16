@@ -1,36 +1,3 @@
-const features = [
-  {
-    title: "Insights",
-    heading: "Analytics",
-    description: "Track user behavior",
-  },
-  {
-    title: "Overview",
-    heading: "Dashboard",
-    description: "Centralized data view",
-  },
-  {
-    title: "Efficiency",
-    heading: "Automation",
-    description: "Streamline workflows",
-  },
-  {
-    title: "Teamwork",
-    heading: "Collaboration",
-    description: "Work together seamlessly",
-  },
-  {
-    title: "Connectivity",
-    heading: "Integration",
-    description: "Connect favorite tools",
-  },
-  {
-    title: "Protection",
-    heading: "Security",
-    description: "Enterprise-grade protection",
-  },
-];
-
 export default function Features() {
   return (
     <section className="w-full bg-[#09090b] px-6 py-24">

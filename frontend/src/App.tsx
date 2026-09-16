@@ -3,7 +3,7 @@ import Navbar from "./sections/Navbar";
 import Hero from "./sections/Hero";
 import About from "./sections/About";
 import Skills from "./sections/Skills";
-import Features from "./sections/features";
+import Features from "./sections/Features";
 
 
 function App() {

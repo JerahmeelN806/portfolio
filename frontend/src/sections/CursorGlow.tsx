@@ -8,8 +8,8 @@ import { useEffect, useRef } from "react";
  * above everything else on the page.
  */
 export default function CursorGlow() {
-  const ringRef = useRef(null);
-  const dotRef = useRef(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Skip on touch devices — there's no cursor to follow
@@ -20,7 +20,7 @@ export default function CursorGlow() {
     let ringX = mouseX;
     let ringY = mouseY;
 
-    const handleMouseMove = (e) => {
+    const handleMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
       if (dotRef.current) {
@@ -32,7 +32,7 @@ export default function CursorGlow() {
 
     // Ring eases toward the cursor for a trailing effect;
     // the dot itself stays locked to the exact cursor position.
-    let frameId;
+    let frameId: number;
     const animate = () => {
       ringX += (mouseX - ringX) * 0.15;
       ringY += (mouseY - ringY) * 0.15;

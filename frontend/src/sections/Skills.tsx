@@ -1,6 +1,12 @@
 import { skills } from "../data/portfolio";
 
-function MarqueeRow({ items, direction = "left", speed = 30 }) {
+type MarqueeRowProps = {
+  items: string[];
+  direction?: "left" | "right";
+  speed?: number;
+};
+
+function MarqueeRow({ items, direction = "left", speed = 30 }: MarqueeRowProps) {
   // Duplicate the list so the loop is seamless — as the first copy
   // scrolls fully offscreen, the second copy is right behind it.
   const doubled = [...items, ...items];
