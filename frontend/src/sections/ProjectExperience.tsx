@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import "./ProjectExperience.css";
+
 type ProjectExperience = {
   label: string;
   role: string;
@@ -64,8 +67,42 @@ function ExperienceCard({ experience }: { experience: ProjectExperience }) {
 }
 
 export default function ProjectExperience() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+            const card = entry.target as HTMLElement;
+            card.classList.add("is-visible");
+            card.parentElement
+              ?.querySelector<HTMLElement>("[data-experience-dot]")
+              ?.classList.add("is-visible");
+            observer.unobserve(card);
+          }
+        });
+      },
+      { threshold: 0.2 },
+    );
+
+    const cards = section.querySelectorAll<HTMLElement>("[data-experience-card]");
+    cards.forEach((card) => observer.observe(card));
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id="experience" className="w-full overflow-hidden bg-[#111113] px-6 py-28">
+    <section
+      ref={sectionRef}
+      id="experience"
+      className="w-full overflow-x-clip bg-[#111113] px-6 py-28"
+    >
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <h2
@@ -79,6 +116,7 @@ export default function ProjectExperience() {
         <div className="relative mx-auto mt-16 max-w-5xl">
           <div
             aria-hidden="true"
+            data-experience-line
             className="absolute bottom-0 left-2.5 top-0 w-px bg-cyan-400/50 md:left-1/2 md:-translate-x-1/2"
           />
 
@@ -95,13 +133,19 @@ export default function ProjectExperience() {
                     aria-hidden="true"
                     className="relative z-10 flex justify-center pt-7 md:col-start-2 md:pt-8"
                   >
-                    <span className="h-5 w-5 rounded-full border-4 border-[#111113] bg-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.45)]" />
+                    <span
+                      data-experience-dot
+                      className="experience-dot h-5 w-5 rounded-full border-4 border-[#111113] bg-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.45)]"
+                    />
                   </div>
 
                   <div
-                    className={`min-w-0 md:row-start-1 ${
-                      isLeft ? "md:col-start-1 md:pr-8" : "md:col-start-3 md:pl-8"
+                    className={`experience-card min-w-0 md:row-start-1 ${
+                      isLeft
+                        ? "experience-card-left md:col-start-1 md:pr-8"
+                        : "experience-card-right md:col-start-3 md:pl-8"
                     }`}
+                    data-experience-card
                   >
                     <ExperienceCard experience={experience} />
                   </div>
