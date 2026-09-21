@@ -15,7 +15,7 @@ export const about = {
     {
       icon: "⚡",
       title: "Frontend",
-      description: "React, Tailwind CSS, modern JavaScript — clean, responsive UIs.",
+      description: "React, Tailwind CSS, modern JavaScript — clean, responsive UIs , Typescript.",
     },
     {
       icon: "🎨",
