@@ -46,18 +46,18 @@ const projectExperiences: ProjectExperience[] = [
 
 function ExperienceCard({ experience }: { experience: ProjectExperience }) {
   return (
-    <article className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-left sm:p-7">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-400">
+    <article className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:p-5">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-cyan-400">
         {experience.label}
       </p>
       <h3
-        className="mt-3 text-2xl text-white sm:text-3xl"
+        className="mt-1 text-xl leading-tight text-white sm:text-2xl"
         style={{ fontFamily: "'Playfair Display', serif", fontWeight: 900 }}
       >
         {experience.role}
       </h3>
-      <p className="mt-2 text-sm text-gray-400">{experience.project}</p>
-      <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-relaxed text-gray-400 marker:text-cyan-400 sm:text-base">
+      <p className="mt-1 text-[15px] text-gray-400">{experience.project}</p>
+      <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-[1.5] text-gray-400 marker:text-cyan-400 sm:text-[15px]">
         {experience.bullets.map((bullet) => (
           <li key={bullet}>{bullet}</li>
         ))}
@@ -120,18 +120,18 @@ export default function ProjectExperience() {
             className="absolute bottom-0 left-2.5 top-0 w-px bg-cyan-400/50 md:left-1/2 md:-translate-x-1/2"
           />
 
-          <div className="space-y-10 md:space-y-14">
+          <div className="space-y-[30px] md:space-y-10">
             {projectExperiences.map((experience, index) => {
               const isLeft = index % 2 === 0;
 
               return (
                 <div
                   key={experience.project}
-                  className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-5 md:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] md:gap-0"
+                  className="relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-5 md:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] md:gap-0"
                 >
                   <div
                     aria-hidden="true"
-                    className="relative z-10 flex justify-center pt-7 md:col-start-2 md:pt-8"
+                    className="relative z-10 flex justify-center pt-8 md:col-start-2 md:pt-9"
                   >
                     <span
                       data-experience-dot
@@ -142,8 +142,8 @@ export default function ProjectExperience() {
                   <div
                     className={`experience-card min-w-0 md:row-start-1 ${
                       isLeft
-                        ? "experience-card-left md:col-start-1 md:pr-8"
-                        : "experience-card-right md:col-start-3 md:pl-8"
+                        ? "experience-card-left md:col-start-1 md:pr-5"
+                        : "experience-card-right md:col-start-3 md:pl-5"
                     }`}
                     data-experience-card
                   >
