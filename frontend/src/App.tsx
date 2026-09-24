@@ -6,6 +6,8 @@ import Skills from "./sections/Skills";
 import ProjectExperience from "./sections/ProjectExperience";
 import FeaturedProjects from "./sections/FeaturedProjects";
 import Features from "./sections/Features";
+import Contact from "./sections/Contact";
+import Footer from "./sections/Footer";
 
 
 function App() {
@@ -20,6 +22,8 @@ function App() {
       <Features />
          <ProjectExperience />
       <FeaturedProjects />
+      <Contact />
+      <Footer />
     </>
     
   );
