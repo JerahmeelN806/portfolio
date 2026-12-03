@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { MotionProvider } from '../components/animations/MotionProvider';
 import { Navigation } from '../components/layout/Navigation';
+import { ThemeProvider } from '../components/theme/ThemeProvider';
 
 const Home = lazy(() => import('../pages/Home'));
 
@@ -15,8 +16,8 @@ function PublicPortfolio() {
 }
 
 export function App() {
-  return <MotionProvider><Routes>
+  return <MotionProvider><ThemeProvider><Routes>
     <Route path="/" element={<PublicPortfolio />} />
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes></MotionProvider>;
+  </Routes></ThemeProvider></MotionProvider>;
 }

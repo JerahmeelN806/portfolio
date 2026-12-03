@@ -7,6 +7,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import './styles/global.css';
 import './styles/editorial.css';
 import './styles/single-page.css';
+import './styles/theme-marquee.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(

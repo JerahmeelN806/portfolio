@@ -5,19 +5,17 @@ import { gsap } from '../components/animations/platform';
 import { useAnimation } from '../components/animations/preferences';
 import { MaskReveal, StaggerReveal } from '../components/animations/Reveal';
 import { ServiceArtwork } from '../components/effects/ServiceArtwork';
+import { SkillsMarquee } from '../components/effects/SkillsMarquee';
 import { Footer } from '../components/layout/Footer';
 import { Sculpture } from '../components/three/Sculpture';
-import { TechIcon } from '../components/ui/Primitives';
 import { profile, technologyGroups } from '../data/profile';
 import { projects } from '../data/projects';
+import portraitSrc from '../assets/portrait.webp';
 import { ContactForm } from '../features/contact/ContactForm';
 import { ProjectVisual } from '../features/projects/ProjectVisual';
 import type { Project } from '../types/portfolio';
 
 const ProjectDetailOverlay = lazy(() => import('../features/projects/ProjectDetailOverlay'));
-const portraitAssets = import.meta.glob('../assets/portrait.{webp,png,jpg,jpeg}', { eager: true, query: '?url', import: 'default' });
-const portraitSrc = Object.values(portraitAssets)[0] as string | undefined;
-
 const services = [
   { kind: 'hex', title: 'Frontend Development.', copy: 'Responsive, accessible interfaces with purposeful interactions and clear visual systems.' },
   { kind: 'arches', title: 'Backend Development.', copy: 'APIs, data models and dependable server-side logic for applications that need to grow.' },
@@ -44,31 +42,33 @@ function SectionLabel({ children }: { children: React.ReactNode }) { return <spa
 function Hero() {
   const hero = useRef<HTMLElement>(null);
   const picture = useRef<HTMLDivElement>(null);
+  const pointerBounds = useRef<DOMRect | null>(null);
   const { enabled } = useAnimation();
-  const [photoReady, setPhotoReady] = useState(false);
   useLayoutEffect(() => {
     if (!enabled || !hero.current) return;
     const context = gsap.context(() => {
       const entrance = gsap.timeline({ defaults: { ease: 'power3.out' } });
       entrance.from('.hero-backdrop', { clipPath: 'inset(0 0 100% 0)', duration: 1.05 })
-        .from('.hero-portrait', { scale: 1.08, opacity: 0, duration: 1.1 }, '-=.7')
-        .from('.hero-kicker, .hero-title-line, .hero-intro, .hero-actions, .hero-scroll', { y: 38, opacity: 0, stagger: .105, duration: .82 }, '-=.6');
-      gsap.to('.hero-portrait', { yPercent: 8, scale: 1.045, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .55 } });
-      gsap.to('.hero-copy-block', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .55 } });
+        .fromTo('.hero-portrait img', { clipPath: 'inset(0 0 100% 0)', scale: 1.08 }, { clipPath: 'inset(0 0 0% 0)', scale: 1, duration: 1.2, ease: 'power2.out' }, '-=.72')
+        .from('.hero-kicker, .hero-title-line, .hero-intro, .hero-actions, .hero-scroll', { y: 32, opacity: 0, stagger: .09, duration: .78 }, '-=.7');
+      gsap.to('.hero-portrait', { yPercent: 5, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .6 } });
+      gsap.to('.hero-copy-block', { yPercent: -7, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .6 } });
+      const projectHeading = document.querySelector('#projects .section-heading-editorial');
+      if (projectHeading) gsap.from(projectHeading, { y: 34, opacity: 0, duration: .85, ease: 'power3.out', scrollTrigger: { trigger: projectHeading, start: 'top 88%', once: true } });
     }, hero);
     return () => context.revert();
   }, [enabled]);
   const move = (event: React.PointerEvent<HTMLElement>) => {
     if (!enabled || event.pointerType !== 'mouse' || !picture.current) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    picture.current.style.setProperty('--pointer-x', `${((event.clientX - bounds.left) / bounds.width - .5) * 15}px`);
-    picture.current.style.setProperty('--pointer-y', `${((event.clientY - bounds.top) / bounds.height - .5) * 12}px`);
+    const bounds = pointerBounds.current;
+    if (!bounds) return;
+    picture.current.style.setProperty('--pointer-x', `${((event.clientX - bounds.left) / bounds.width - .5) * 10}px`);
+    picture.current.style.setProperty('--pointer-y', `${((event.clientY - bounds.top) / bounds.height - .5) * 8}px`);
   };
-  return <section id="home" className="cinematic-hero" ref={hero} onPointerMove={move} aria-labelledby="hero-title">
+  return <section id="home" className="cinematic-hero" ref={hero} onPointerEnter={(event) => { pointerBounds.current = event.currentTarget.getBoundingClientRect(); }} onPointerMove={move} onPointerLeave={() => { pointerBounds.current = null; picture.current?.style.setProperty('--pointer-x', '0px'); picture.current?.style.setProperty('--pointer-y', '0px'); }} aria-labelledby="hero-title">
     <div className="hero-backdrop" />
     <div className="hero-portrait" ref={picture}>
-      <div className="portrait-placeholder" aria-hidden="true"><span>W</span><i /></div>
-      {portraitSrc && <img className={photoReady ? 'is-ready' : ''} src={portraitSrc} alt="Portrait of Jerahmeel Njoku" onLoad={() => setPhotoReady(true)} fetchPriority="high" />}
+      <div className="hero-portrait-visual"><img src={portraitSrc} alt="Jerahmeel Njoku smiling in a black suit" width={1086} height={1448} fetchPriority="high" decoding="async" /></div>
     </div>
     <div className="hero-vignette" />
     <div className="container-width hero-layout">
@@ -105,8 +105,6 @@ function Philosophy() { return <section id="philosophy" className="section philo
 
 function Notes() { return <section id="notes" className="section notes-section container-width" aria-labelledby="notes-title"><div className="notes-head"><SectionLabel>In the notebook</SectionLabel><h2 id="notes-title">From My Desk:<br />Engineering Notes.</h2><p>Ideas in development. Articles will appear here once they are written and ready to share.</p></div><StaggerReveal className="notes-grid">{noteIdeas.map((note) => <article className="note-item" key={note.title}><div className="note-visual" aria-hidden="true"><span>{note.visual}</span><i /></div><span className="note-category">{note.category} / Draft idea</span><h3>{note.title}</h3><p>{note.summary}</p></article>)}</StaggerReveal></section>; }
 
-function Technology() { const technologies = [...technologyGroups.flatMap((group) => group.technologies)].filter((tech) => ['React','TypeScript','JavaScript','Tailwind CSS','GSAP','Node.js','Express','PostgreSQL','GitHub'].includes(tech.name)); return <section id="technology" className="technology-section container-width" aria-labelledby="technology-title"><SectionLabel>Working with</SectionLabel><h2 id="technology-title">The tools behind the work.</h2><ul>{technologies.map((tech) => <li key={tech.name}><TechIcon tech={tech} /></li>)}<li className="technology-upcoming">Prisma <small>Planned</small></li></ul></section>; }
-
 function Contact() { return <section id="contact" className="contact-section" aria-labelledby="contact-title"><div className="container-width"><SectionLabel>Start a conversation</SectionLabel><div className="contact-top"><div><h2 id="contact-title">Let’s Build Something<br /><em>Meaningful.</em></h2><p>Have an idea, opportunity or question? I’d like to hear about it.</p><div className="contact-links"><a href={`mailto:${profile.email}`}><Mail size={17} />{profile.email}</a><a href={profile.github}><Github size={17} />GitHub</a><a href={profile.cv} download>Download CV</a></div></div><ContactForm /></div></div><Footer /></section>; }
 
 export default function Home() {
@@ -124,7 +122,7 @@ export default function Home() {
     <Milestones />
     <Philosophy />
     <Notes />
-    <Technology />
+    <SkillsMarquee />
     <Contact />
     <AnimatePresence>{selected && <Suspense fallback={null}><ProjectDetailOverlay project={selected} onClose={() => setSelected(null)} /></Suspense>}</AnimatePresence>
   </>;

@@ -27,13 +27,14 @@ export const technologyGroups: {
     description: 'Responsive interfaces, thoughtful interactions, and motion.',
     icon: CodeXml,
     technologies: [
-      { name: 'HTML', color: '#ff7747', glyph: '5' },
-      { name: 'CSS', color: '#6fa6ff', glyph: '3' },
+      { name: 'HTML5', color: '#ff7747', glyph: '5' },
+      { name: 'CSS3', color: '#6fa6ff', glyph: '3' },
       { name: 'JavaScript', color: '#f7df43', glyph: 'JS' },
       { name: 'TypeScript', color: '#75b9ff', glyph: 'TS' },
       { name: 'React', color: '#26d8fa', icon: Atom },
       { name: 'Tailwind CSS', color: '#29e0ed', icon: Wind },
       { name: 'GSAP', color: '#b5fa54', icon: Zap },
+      { name: 'Framer Motion', color: '#f0f0f0', icon: Zap },
     ],
   },
   {
@@ -42,8 +43,9 @@ export const technologyGroups: {
     icon: Layers3,
     technologies: [
       { name: 'Node.js', color: '#9ce65b', glyph: '⬡' },
-      { name: 'Express', color: '#e7ebf5', glyph: 'ex' },
+      { name: 'Express.js', color: '#e7ebf5', glyph: 'ex' },
       { name: 'PostgreSQL', color: '#6bb5ec', icon: Database },
+      { name: 'Prisma', color: '#86a2b7', icon: Database },
       { name: 'Python', color: '#ffde67', glyph: 'Py' },
       { name: 'REST APIs', color: '#82e6ff', icon: Braces },
     ],
@@ -63,7 +65,7 @@ export const technologyGroups: {
   },
 ];
 
-export const homeTechnologies = ['React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Express', 'PostgreSQL', 'GitHub', 'Vercel']
+export const homeTechnologies = ['React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Express.js', 'PostgreSQL', 'GitHub', 'Vercel']
   .flatMap((name) => technologyGroups.flatMap(({ technologies }) => technologies).filter((tech) => tech.name === name));
 
 export const learningTopics = [

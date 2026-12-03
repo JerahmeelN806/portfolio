@@ -102,6 +102,7 @@ test('redirects legacy public routes into the single page', async ({ page }) => 
 test('keeps the animated experience usable during fast scrolling', async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await ready(page);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(page.locator('#contact')).toBeInViewport();
@@ -110,4 +111,133 @@ test('keeps the animated experience usable during fast scrolling', async ({ page
   await expect(page.getByRole('heading', { name: 'How I Approach Development.' })).toBeVisible();
   if (!isMobile) await page.locator('.philosophy-art').screenshot({ path: 'test-results/philosophy-desktop.png' });
   expect(errors).toEqual([]);
+});
+
+test('switches themes while scrolled and restores the saved theme', async ({ page, isMobile }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await ready(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.evaluate(() => document.getElementById('services')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+  const before = await page.evaluate(() => scrollY);
+  const toggle = page.getByRole('button', { name: 'Switch to dark mode' });
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(() => page.locator('#services').evaluate((node) => getComputedStyle(node).backgroundColor)).toBe('rgb(24, 24, 24)');
+  await expect.poll(() => page.evaluate((previous) => Math.abs(scrollY - previous), before)).toBeLessThan(4);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  if (!isMobile) {
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: 'test-results/theme-dark-desktop.png' });
+    await page.locator('#technology').scrollIntoViewIfNeeded();
+    await page.locator('#technology').screenshot({ path: 'test-results/theme-dark-marquee-desktop.png' });
+    await page.locator('.project-entry').first().screenshot({ path: 'test-results/theme-dark-project-desktop.png' });
+    await page.locator('.contact-top').screenshot({ path: 'test-results/theme-dark-contact-desktop.png' });
+  } else {
+    await page.screenshot({ path: 'test-results/theme-dark-mobile.png' });
+  }
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(16, 16, 16)');
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(errors).toEqual([]);
+});
+
+test('loops two accessible skills rows and pauses when requested or offscreen', async ({ page, isMobile }) => {
+  await ready(page);
+  const section = page.locator('#technology');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator('[role="listitem"]')).toHaveCount(20);
+  await expect(section.locator('.marquee-sequence[aria-hidden="true"]')).toHaveCount(2);
+  const tracks = section.locator('.marquee-track');
+  await expect(tracks.first()).toHaveAttribute('data-running', 'true');
+  await expect(tracks.nth(1)).toHaveAttribute('data-running', 'true');
+  if (!isMobile) {
+    await section.screenshot({ path: 'test-results/marquee-desktop.png' });
+    await section.locator('.marquee-row').first().hover();
+    await expect.poll(() => tracks.first().evaluate((node) => getComputedStyle(node).animationPlayState)).toBe('paused');
+    await section.getByRole('heading').hover();
+    await expect.poll(() => tracks.first().evaluate((node) => getComputedStyle(node).animationPlayState)).toBe('running');
+  }
+  await section.getByRole('button', { name: 'Pause skills animation' }).click();
+  await expect(tracks.first()).toHaveAttribute('data-running', 'false');
+  await section.getByRole('button', { name: 'Resume skills animation' }).click();
+  await expect(tracks.first()).toHaveAttribute('data-running', 'true');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(tracks.first()).toHaveAttribute('data-running', 'false');
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(tracks.first()).toHaveAttribute('data-running', 'true');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(tracks.first()).toHaveAttribute('data-running', 'false');
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('shows a static skills list with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  const section = page.locator('#technology');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByRole('button', { name: 'Pause skills animation' })).toBeHidden();
+  await expect(section.locator('.marquee-track').first()).toHaveCSS('animation-name', 'none');
+  await expect(section.locator('.marquee-sequence[aria-hidden="true"]').first()).toBeHidden();
+  await expect(section.locator('[role="listitem"]')).toHaveCount(20);
+});
+
+test('keeps theme switching available without View Transitions and with reduced motion', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: undefined });
+  });
+  await ready(page);
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(16, 16, 16)');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', 'fallback');
+});
+
+test('shows the real transparent portrait in the hero in both themes', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  const portrait = page.locator('.hero-portrait img');
+  await expect(portrait).toBeVisible();
+  await expect(portrait).toHaveAttribute('fetchpriority', 'high');
+  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 1086)).toBe(true);
+  const imagePixels = await portrait.evaluate((image: HTMLImageElement) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    return [context.getImageData(0, 0, 1, 1).data[3], context.getImageData(540, 350, 1, 1).data[3]];
+  });
+  expect(imagePixels[0]).toBe(0);
+  expect(imagePixels[1]).toBeGreaterThan(240);
+  await expect(portrait).toHaveCSS('mix-blend-mode', 'normal');
+  await page.screenshot({ path: `test-results/hero-${isMobile ? 'mobile' : 'desktop'}.png` });
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  if (!isMobile) await page.screenshot({ path: 'test-results/hero-dark-desktop.png' });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+});
+
+test('keeps the portrait composition at phone and tablet widths', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop browser checks intermediate responsive widths.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await ready(page);
+    await expect(page.locator('.hero-portrait img')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: `test-results/hero-${width}.png` });
+  }
 });
