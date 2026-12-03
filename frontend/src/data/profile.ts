@@ -6,7 +6,7 @@ export const profile = {
   role: 'Full-Stack Developer',
   email: 'jerahmeel657@gmail.com',
   github: 'https://github.com/JerahmeelN806',
-  cv: '/Jerahmeel-Njoku-CV.pdf',
+  cv: '/cv/Jerahmeel_Njoku_CV.pdf',
 } as const;
 
 export interface Technology {

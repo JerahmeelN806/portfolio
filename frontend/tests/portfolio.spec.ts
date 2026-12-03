@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -76,9 +78,23 @@ test('supports reduced motion and mobile menu controls', async ({ page, isMobile
   await ready(page);
   await expect(page.locator('[data-motion]')).toHaveAttribute('data-motion', 'off');
   await expect(page.locator('canvas')).toHaveCount(0);
-  const cv = page.getByRole('link', { name: 'Download CV' }).first();
-  const file = await request.get((await cv.getAttribute('href'))!);
+  const cvLinks = page.getByRole('link', { name: 'Download CV' });
+  await expect(cvLinks).toHaveCount(3);
+  for (const link of await cvLinks.all()) {
+    await expect(link).toHaveAttribute('href', '/cv/Jerahmeel_Njoku_CV.pdf');
+    await expect(link).toHaveAttribute('download', '');
+  }
+  const file = await request.get('/cv/Jerahmeel_Njoku_CV.pdf');
   expect(file.ok()).toBeTruthy();
+  expect(file.headers()['content-type']).toContain('application/pdf');
+  const expectedHash = '17c417bec2ff8cdca96bee0624b7a9d00e5ac59e210ed1907a6ee58215507402';
+  const fileHash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+  expect(fileHash(await file.body())).toBe(expectedHash);
+  const downloadPromise = page.waitForEvent('download');
+  await cvLinks.first().click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('Jerahmeel_Njoku_CV.pdf');
+  expect(fileHash(await readFile(await download.path()))).toBe(expectedHash);
   if (isMobile) {
     const button = page.getByRole('button', { name: 'Open menu' });
     await button.click();
