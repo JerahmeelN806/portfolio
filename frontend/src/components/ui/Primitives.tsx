@@ -11,7 +11,7 @@ export function WebsyMark({ className = '', stroke = false }: { className?: stri
   const id = useId();
   return (
     <svg className={className} viewBox="0 0 40 32" fill="none" aria-hidden="true">
-      <defs><linearGradient id={id} x1="2" x2="37" y1="28" y2="4" gradientUnits="userSpaceOnUse"><stop stopColor="#1b67fa" /><stop offset="1" stopColor="#00d9ff" /></linearGradient></defs>
+      <defs><linearGradient id={id} x1="2" x2="37" y1="28" y2="4" gradientUnits="userSpaceOnUse"><stop stopColor="#b91c0c" /><stop offset="1" stopColor="#ff451c" /></linearGradient></defs>
       <path className={stroke ? 'logo-draw' : undefined} d="m4 8 6.2 12m4.2-12 7.8 15.5L30 8m1 12.5L37 8" stroke={`url(#${id})`} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
     </svg>
   );

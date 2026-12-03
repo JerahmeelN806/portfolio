@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { gsap } from './platform';
 import { useAnimation } from './preferences';
 
-export function TextReveal({ lines, accent = -1, underline = false }: { lines: string[]; accent?: number; underline?: boolean }) {
+export function TextReveal({ id, lines, accent = -1, underline = false }: { id?: string; lines: string[]; accent?: number; underline?: boolean }) {
   const title = useRef<HTMLHeadingElement>(null);
   const { enabled } = useAnimation();
 
@@ -20,7 +20,7 @@ export function TextReveal({ lines, accent = -1, underline = false }: { lines: s
   }, [enabled, underline]);
 
   return (
-    <h1 ref={title} className="page-title" aria-label={lines.join(' ')}>
+    <h1 id={id} ref={title} className="page-title" aria-label={lines.join(' ')}>
       {lines.map((line, index) => (
         <span key={line} aria-hidden="true" className={index === accent ? 'title-line title-accent' : 'title-line'}>
           {line.split(' ').map((word, wordIndex) => (

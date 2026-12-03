@@ -20,29 +20,23 @@ export function Intro({ onReady }: { onReady: () => void }) {
 
   useEffect(() => {
     if (!visible) { onReady(); return; }
-    let count = 0;
     let canceled = false;
-    const update = () => { if (!canceled) setProgress(++count * 50); };
-    const image = new Image();
-    image.src = '/hero-laptop.webp';
+    const update = () => { if (!canceled) setProgress(100); };
     const close = () => {
       if (canceled) return;
       try { sessionStorage.setItem(sessionKey, 'seen'); } catch { /* storage is optional */ }
       setOpen(false);
     };
-    const assets = [image.decode().finally(update), document.fonts.load('700 60px "Space Grotesk Variable"').finally(update)];
-    const deadline = window.setTimeout(close, 1250);
+    const assets = [document.fonts.load('700 60px "Space Grotesk Variable"').finally(update)];
+    const deadline = window.setTimeout(close, 1050);
     const minimum = new Promise<void>((resolve) => {
-      const timer = window.setTimeout(resolve, 520);
-      const cancel = () => { clearTimeout(timer); resolve(); };
-      image.addEventListener('abort', cancel, { once: true });
+      window.setTimeout(resolve, 420);
     });
     void Promise.all([Promise.allSettled(assets), minimum]).then(close);
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
     window.addEventListener('keydown', onKey);
     return () => {
       canceled = true;
-      image.dispatchEvent(new Event('abort'));
       clearTimeout(deadline);
       window.removeEventListener('keydown', onKey);
     };

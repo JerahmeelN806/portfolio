@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronDown, Mail, Send } from 'lucide-react';
+import { ChevronDown, Mail } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -61,7 +61,7 @@ export function ContactForm() {
         {error('message')}
       </label>
     </div>
-    <MagneticButton type="submit" variant="primary" className="send-draft">Open Email Draft <Send size={17} /></MagneticButton>
+    <MagneticButton type="submit" variant="primary" className="send-draft">Open Email Draft</MagneticButton>
     <p className="contact-note">Direct form submission is unavailable. This opens your email app with the draft filled in.</p>
     {opened && <p className="email-feedback" role="status">If your email app didn’t open, <a href={emailHref}><Mail size={14} /> try the email link</a>.</p>}
   </form>;

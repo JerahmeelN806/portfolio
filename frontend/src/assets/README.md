@@ -1,0 +1,1 @@
+Place Jerahmeel's real portrait here as `portrait.webp` (or PNG/JPEG). The hero detects the asset at build time and displays the abstract Websy placeholder until it is supplied. Use a high-resolution vertical crop and preserve the original facial features.

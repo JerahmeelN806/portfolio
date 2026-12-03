@@ -78,6 +78,9 @@ export function Sculpture({ kind, compact = false }: { kind: SculptureKind; comp
     <div ref={element} className={`sculpture sculpture--${kind}${compact ? ' sculpture--compact' : ''}`} aria-hidden="true"
       onPointerMove={move} onPointerLeave={() => { pointer.current = { x: 0, y: 0 }; }}>
       <div className="sculpture-halo" />
+      {kind === 'hero' && <div className="hero-sculpture-fallback" style={{ opacity: enabled && drawn ? 0 : 1 }}>
+        <span>W</span><i />
+      </div>}
       {kind === 'glass' && <div className="glass-fallback" style={{ opacity: enabled && drawn ? 0 : 1 }}>
         <i /><i /><i /><i><WebsyMark /></i>
       </div>}

@@ -5,6 +5,8 @@ import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/space-grotesk/wght.css';
 import '@fontsource/jetbrains-mono/400.css';
 import './styles/global.css';
+import './styles/editorial.css';
+import './styles/single-page.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(

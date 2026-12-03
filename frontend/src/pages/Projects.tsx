@@ -14,8 +14,8 @@ export default function Projects() {
   }, []);
   return (
     <section className="container-width page-section projects-page">
-      <PageHeading label="My Work" icon={BriefcaseBusiness} lines={['Projects I’ve built', 'and currently building.']} accent={1}
-        description="A showcase of the projects, experiments, and work in progress that have shaped how I build." />
+      <PageHeading label="Selected work" icon={BriefcaseBusiness} lines={['A collection of', 'working ideas.']} accent={1}
+        description="From product concepts to responsive interfaces, each project captures a different problem and approach." />
       {projects ? <ProjectGallery projects={projects} /> : <p role="status">Loading projects…</p>}
     </section>
   );

@@ -1,11 +1,11 @@
-import { ArrowLeft, ArrowUpRight, BookOpen, CodeXml, Expand, Lightbulb, ListChecks, Target, X } from 'lucide-react';
+import { BookOpen, Expand, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { NotFound } from './NotFound';
 import { MaskReveal, StaggerReveal } from '../components/animations/Reveal';
 import { useAnimation } from '../components/animations/preferences';
-import { Eyebrow, InteractiveCard, MagneticButton } from '../components/ui/Primitives';
+import { Eyebrow, MagneticButton } from '../components/ui/Primitives';
 import { projects } from '../data/projects';
 import { ProjectTags } from '../features/projects/ProjectShowcase';
 import { ProjectVisual } from '../features/projects/ProjectVisual';
@@ -23,13 +23,13 @@ function StudyContent({ project }: { project: Project }) {
 
   return (
     <article className="container-width page-section case-study">
-      <MagneticButton to="/projects"><ArrowLeft size={16} /> All projects</MagneticButton>
+      <MagneticButton to="/projects">All projects</MagneticButton>
       <header className="case-heading">
         <div><Eyebrow icon={BookOpen}>{project.status}</Eyebrow><h1>{project.title}<span>.</span></h1><p>{project.summary}</p></div>
         <ProjectTags tags={project.stack} />
       </header>
       <MaskReveal>
-        <figure className="case-figure" style={{ borderColor: `color-mix(in srgb, ${project.accent}, transparent 42%)` }}>
+        <figure className="case-figure">
           <div className="case-visual"><ProjectVisual project={project} priority /></div>
           <figcaption><span>{project.image ? 'Original project screenshot' : 'Interface concept'}</span>
             <button ref={openButton} className="button button--secondary" onClick={() => imageDialog.current?.showModal()}>
@@ -48,17 +48,17 @@ function StudyContent({ project }: { project: Project }) {
         </motion.div>
       </dialog>
       <StaggerReveal className="case-grid">
-        <InteractiveCard className="case-block"><BookOpen /><h2>Overview</h2><p>{project.overview}</p></InteractiveCard>
-        <InteractiveCard className="case-block"><CodeXml /><h2>My role</h2><p>{project.role}</p></InteractiveCard>
-        <InteractiveCard className="case-block"><Target /><h2>The problem</h2><p>{project.problem}</p></InteractiveCard>
-        <InteractiveCard className="case-block"><Lightbulb /><h2>The approach</h2><p>{project.solution}</p></InteractiveCard>
-        <InteractiveCard className="case-block"><ListChecks /><h2>{project.image ? 'What’s shown' : 'What exists today'}</h2><ul>{project.implemented.map((feature) => <li key={feature}>{feature}</li>)}</ul></InteractiveCard>
-        {project.planned && <InteractiveCard className="case-block"><ListChecks /><h2>Planned features</h2><ul>{project.planned.map((feature) => <li key={feature}>{feature}</li>)}</ul></InteractiveCard>}
-        <InteractiveCard className="case-block"><CodeXml /><h2>Technical challenge</h2><p>{project.challenge}</p></InteractiveCard>
-        <InteractiveCard className="case-block"><Lightbulb /><h2>Lesson learned</h2><p>{project.takeaway}</p></InteractiveCard>
+        <section className="case-block"><h2>Overview</h2><p>{project.overview}</p></section>
+        <section className="case-block"><h2>My role</h2><p>{project.role}</p></section>
+        <section className="case-block"><h2>The problem</h2><p>{project.problem}</p></section>
+        <section className="case-block"><h2>The approach</h2><p>{project.solution}</p></section>
+        <section className="case-block"><h2>{project.image ? 'What’s shown' : 'What exists today'}</h2><ul>{project.implemented.map((feature) => <li key={feature}>{feature}</li>)}</ul></section>
+        {project.planned && <section className="case-block"><h2>Planned features</h2><ul>{project.planned.map((feature) => <li key={feature}>{feature}</li>)}</ul></section>}
+        <section className="case-block"><h2>Technical challenge</h2><p>{project.challenge}</p></section>
+        <section className="case-block"><h2>Lesson learned</h2><p>{project.takeaway}</p></section>
       </StaggerReveal>
       <div className="case-next"><div><small>Next project</small><h2>{next.title}</h2></div>
-        <MagneticButton variant="primary" to={`/projects/${next.slug}`}>View case study <ArrowUpRight size={17} /></MagneticButton>
+        <MagneticButton variant="primary" to={`/projects/${next.slug}`}>View case study</MagneticButton>
       </div>
     </article>
   );

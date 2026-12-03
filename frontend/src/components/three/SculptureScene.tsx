@@ -1,4 +1,4 @@
-import { Float, Line, RoundedBox, Sparkles } from '@react-three/drei';
+import { Float, Line, RoundedBox } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { MathUtils, Vector3 } from 'three';
@@ -26,6 +26,36 @@ function LogoGeometry() {
   );
 }
 
+const signaturePoints = [
+  [-1.72, 0.95], [-0.92, -0.88], [-0.07, 0.57], [0.78, -0.88], [1.68, 0.95],
+] as const;
+
+function SignatureMark() {
+  return <group rotation={[0.12, -0.18, -0.08]}>
+    <group position={[0.07, -0.05, -0.24]}>
+      {signaturePoints.slice(0, -1).map(([x1, y1], index) => {
+        const [x2, y2] = signaturePoints[index + 1];
+        const length = Math.hypot(x2 - x1, y2 - y1);
+        const angle = Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2;
+        return <group key={index} position={[(x1 + x2) / 2, (y1 + y2) / 2, 0]} rotation={[0, 0, angle]}>
+          <RoundedBox args={[0.29, length + 0.12, 0.36]} radius={0.055} smoothness={3}>
+            <meshStandardMaterial color={index % 2 ? '#f0c5aa' : '#922412'} metalness={0.56} roughness={0.42} />
+          </RoundedBox>
+          <mesh position={[0, 0, 0.185]}>
+            <planeGeometry args={[0.067, length - 0.11]} />
+            <meshBasicMaterial color={index % 2 ? '#fff1de' : '#ff7a4e'} />
+          </mesh>
+        </group>;
+      })}
+    </group>
+    <Line points={signaturePoints.map(([x, y]) => [x + 0.3, y - 0.36, -0.55])}
+      color="#ffb38f" lineWidth={1} transparent opacity={0.65} />
+    <Line points={[[-1.87, -1.18, -0.6], [1.84, -1.18, -0.6]]} color="#ffb38f" lineWidth={1} transparent opacity={0.55} />
+    <Line points={[[-1.87, -1.27, -0.6], [-1.87, -1.09, -0.6]]} color="#ffb38f" lineWidth={1} transparent opacity={0.55} />
+    <Line points={[[1.84, -1.27, -0.6], [1.84, -1.09, -0.6]]} color="#ffb38f" lineWidth={1} transparent opacity={0.55} />
+  </group>;
+}
+
 function Panel({ width, height, hue, opacity }: { width: number; height: number; hue: string; opacity: number }) {
   const points = useMemo(() => {
     const radius = 0.1;
@@ -41,8 +71,8 @@ function Panel({ width, height, hue, opacity }: { width: number; height: number;
   return (
     <>
       <RoundedBox args={[width, height, 0.11]} radius={0.055} smoothness={2}>
-        <meshPhysicalMaterial color={hue} emissive="#042f9e" emissiveIntensity={0.22} metalness={0.35}
-          opacity={opacity} transparent roughness={0.24} clearcoat={1} depthWrite={false} />
+        <meshPhysicalMaterial color={hue} metalness={0.5}
+          opacity={opacity} transparent roughness={0.42} clearcoat={0.3} depthWrite={false} />
       </RoundedBox>
       <Line points={points} color={hue} transparent opacity={0.75} lineWidth={1.1} />
     </>
@@ -73,14 +103,6 @@ function Layer({ index, progress }: { index: number; progress: React.RefObject<n
 }
 
 function Envelope() {
-  const orbit = useRef<Group>(null);
-  const points = useMemo(() => Array.from({ length: 73 }, (_, i) => {
-    const t = i / 72 * Math.PI * 2;
-    return new Vector3(1.8 * Math.cos(t), 0.28 * Math.sin(t), 1.05 * Math.sin(t));
-  }), []);
-  useFrame(({ clock }) => {
-    if (orbit.current) orbit.current.rotation.y = Math.sin(clock.elapsedTime * 0.55) * 0.3;
-  });
   return (
     <group rotation={[0.03, -0.1, -0.12]}>
       <Panel width={2.68} height={1.65} hue="#19aafa" opacity={0.78} />
@@ -88,14 +110,11 @@ function Envelope() {
       <Line points={[[-1.26, -0.74, 0.086], [-0.44, -0.025, 0.1]]} color="#328aff" transparent opacity={0.68} lineWidth={1} />
       <Line points={[[1.26, -0.74, 0.086], [0.44, -0.025, 0.1]]} color="#328aff" transparent opacity={0.68} lineWidth={1} />
       <group position={[0, -0.19, 0.28]} scale={0.79}><LogoGeometry /></group>
-      <group ref={orbit} rotation={[0.15, 0, -0.38]}>
-        <Line points={points} color="#24bffc" lineWidth={1.7} transparent opacity={0.66} />
-      </group>
     </group>
   );
 }
 
-function Geometry({ kind, pointer, element, quality }: Omit<SceneProps, 'onReady' | 'active'>) {
+function Geometry({ kind, pointer, element }: Omit<SceneProps, 'onReady' | 'active'>) {
   const model = useRef<Group>(null);
   const keyLight = useRef<PointLight>(null);
   const scroll = useRef(0);
@@ -121,20 +140,16 @@ function Geometry({ kind, pointer, element, quality }: Omit<SceneProps, 'onReady
   });
   return (
     <>
-      <ambientLight intensity={1.6} />
-      <pointLight ref={keyLight} position={[2.5, 3, 3]} intensity={26} color="#33d6ff" />
-      <pointLight position={[-3, -1.4, -2]} intensity={24} color="#7653ff" />
-      <Float speed={1.45} rotationIntensity={0.15} floatIntensity={0.5} floatingRange={[-0.11, 0.11]}>
+      <ambientLight intensity={1.3} />
+      <pointLight ref={keyLight} position={[2.5, 3, 3]} intensity={kind === 'hero' ? 13 : 18} color={kind === 'hero' ? '#fff1da' : '#b7d6ff'} />
+      <pointLight position={[-3, -1.4, -2]} intensity={kind === 'hero' ? 8 : 12} color={kind === 'hero' ? '#a72d13' : '#2465d8'} />
+      <Float speed={0.8} rotationIntensity={0.065} floatIntensity={0.2} floatingRange={[-0.035, 0.035]}>
         <group ref={model}>
           {kind === 'glass' && [0, 1, 2, 3].map((index) => <Layer key={index} index={index} progress={scroll} />)}
           {kind === 'envelope' && <Envelope />}
-          {kind === 'hero' && <group position={[1.33, -0.71, 0]} rotation={[-0.22, -0.32, 0.14]} scale={0.38}>
-            <Panel width={2.12} height={1.75} hue="#367cff" opacity={0.3} />
-            <group position={[0, 0, 0.19]}><LogoGeometry /></group>
-          </group>}
+          {kind === 'hero' && <SignatureMark />}
         </group>
       </Float>
-      <Sparkles scale={[5.1, 3.6, 2.2]} count={quality > 1 ? 29 : 13} color="#80d9ff" size={quality > 1 ? 2.6 : 1.8} opacity={0.49} speed={0.35} />
     </>
   );
 }

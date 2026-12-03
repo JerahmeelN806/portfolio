@@ -1,5 +1,5 @@
 import { projects } from '../data/projects';
-import type { Project } from '../types/portfolio';
+import type { Article, Certification, PortfolioContent, Project } from '../types/portfolio';
 
 export interface PortfolioService {
   listProjects(): Promise<readonly Project[]>;
@@ -22,6 +22,14 @@ export interface ContactDraft {
 export interface ContactService {
   send(draft: ContactDraft): Promise<{ receiptId: string }>;
 }
+
+// Contracts for a future content backend. The public site currently uses local content.
+export interface ArticleService {
+  listArticles(): Promise<readonly Article[]>;
+  getArticle(slug: string): Promise<Article | undefined>;
+}
+export interface CertificationService { listCertifications(): Promise<readonly Certification[]>; }
+export interface ContentService { getContent(): Promise<PortfolioContent>; }
 
 export function createContactEmail(recipient: string, draft: ContactDraft) {
   const body = [draft.message, '', `Project type: ${draft.projectType}`, `From: ${draft.name} <${draft.email}>`].join('\r\n');

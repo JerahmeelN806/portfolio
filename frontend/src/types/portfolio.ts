@@ -23,4 +23,11 @@ export interface Project {
   planned?: readonly string[];
   challenge: string;
   takeaway: string;
+  repositoryUrl?: string;
+  liveUrl?: string;
 }
+
+export interface Article { slug: string; title: string; category: string; summary: string; status: 'idea' | 'draft' | 'published'; publishedAt?: string; cover?: ProjectImage; }
+export interface Certification { title: string; issuer: string; verifiedAt?: string; credentialUrl?: string; }
+export interface Milestone { title: string; description: string; status: string; verifiedAt?: string; }
+export interface PortfolioContent { introduction: string; philosophy: string; services: readonly string[]; }
