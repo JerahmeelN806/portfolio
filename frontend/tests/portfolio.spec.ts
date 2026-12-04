@@ -227,14 +227,14 @@ test('shows the real transparent portrait in the hero in both themes', async ({ 
   const portrait = page.locator('.hero-portrait img');
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveAttribute('fetchpriority', 'high');
-  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 1086)).toBe(true);
+  await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 950)).toBe(true);
   const imagePixels = await portrait.evaluate((image: HTMLImageElement) => {
     const canvas = document.createElement('canvas');
     canvas.width = image.naturalWidth;
     canvas.height = image.naturalHeight;
     const context = canvas.getContext('2d')!;
     context.drawImage(image, 0, 0);
-    return [context.getImageData(0, 0, 1, 1).data[3], context.getImageData(540, 350, 1, 1).data[3]];
+    return [context.getImageData(0, 0, 1, 1).data[3], context.getImageData(475, 250, 1, 1).data[3]];
   });
   expect(imagePixels[0]).toBe(0);
   expect(imagePixels[1]).toBeGreaterThan(240);

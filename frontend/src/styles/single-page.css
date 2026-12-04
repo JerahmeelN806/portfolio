@@ -249,6 +249,9 @@ section[id] { scroll-margin-top:0; }
   .detail-visual-caption span { display:block; margin-top:7px; }
   .detail-story { grid-template-columns:1fr; }
 }
+@media(max-width:370px) {
+  .hero-portrait img { bottom:95px; }
+}
 @media(max-width:360px) { .cinematic-hero h1 { font-size:12vw; } .project-caption-end { display:block; } .project-caption-end > span { display:block; max-width:none; margin-bottom:12px; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .hero-portrait-visual,.hero-portrait img,.project-preview img,.project-preview .mockup { transition:none; } }
 [data-motion="off"] .service-art path,[data-motion="off"] .service-art polygon,[data-motion="off"] .service-art ellipse { opacity:1!important; stroke-dasharray:none!important; stroke-dashoffset:0!important; }

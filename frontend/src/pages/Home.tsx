@@ -68,7 +68,7 @@ function Hero() {
   return <section id="home" className="cinematic-hero" ref={hero} onPointerEnter={(event) => { pointerBounds.current = event.currentTarget.getBoundingClientRect(); }} onPointerMove={move} onPointerLeave={() => { pointerBounds.current = null; picture.current?.style.setProperty('--pointer-x', '0px'); picture.current?.style.setProperty('--pointer-y', '0px'); }} aria-labelledby="hero-title">
     <div className="hero-backdrop" />
     <div className="hero-portrait" ref={picture}>
-      <div className="hero-portrait-visual"><img src={portraitSrc} alt="Jerahmeel Njoku smiling in a black suit" width={1086} height={1448} fetchPriority="high" decoding="async" /></div>
+      <div className="hero-portrait-visual"><img src={portraitSrc} alt="Jerahmeel Njoku wearing a grey hoodie" width={950} height={1176} fetchPriority="high" decoding="async" /></div>
     </div>
     <div className="hero-vignette" />
     <div className="container-width hero-layout">
