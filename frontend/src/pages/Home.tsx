@@ -46,10 +46,11 @@ function Hero() {
   const { enabled } = useAnimation();
   useLayoutEffect(() => {
     if (!enabled || !hero.current) return;
+    const portraitEntranceScale = window.matchMedia('(max-width: 650px)').matches ? 1.025 : 1.08;
     const context = gsap.context(() => {
       const entrance = gsap.timeline({ defaults: { ease: 'power3.out' } });
       entrance.from('.hero-backdrop', { clipPath: 'inset(0 0 100% 0)', duration: 1.05 })
-        .fromTo('.hero-portrait img', { clipPath: 'inset(0 0 100% 0)', scale: 1.08 }, { clipPath: 'inset(0 0 0% 0)', scale: 1, duration: 1.2, ease: 'power2.out' }, '-=.72')
+        .fromTo('.hero-portrait img', { clipPath: 'inset(0 0 100% 0)', scale: portraitEntranceScale }, { clipPath: 'inset(0 0 0% 0)', scale: 1, duration: 1.2, ease: 'power2.out' }, '-=.72')
         .from('.hero-kicker, .hero-title-line, .hero-intro, .hero-actions, .hero-scroll', { y: 32, opacity: 0, stagger: .09, duration: .78 }, '-=.7');
       gsap.to('.hero-portrait', { yPercent: 5, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .6 } });
       gsap.to('.hero-copy-block', { yPercent: -7, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .6 } });

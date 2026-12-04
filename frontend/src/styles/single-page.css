@@ -205,11 +205,12 @@ section[id] { scroll-margin-top:0; }
   .section { padding-block:80px; }
   .section h2,.contact-section h2 { font-size:clamp(2.9rem,11vw,5rem); }
   .cinematic-hero { min-height:720px; height:100svh; }
-  .hero-portrait { inset:4% -12% -15%; }
-  .hero-portrait img { left:-17.5%; bottom:40px; width:135%; max-width:none; }
+  .hero-portrait { inset:0; }
+  .hero-portrait img { top:clamp(88px,11svh,125px); left:-12.5vw; bottom:auto; width:125vw; height:auto; max-width:none; object-fit:contain; object-position:center top; transform-origin:center top; -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 94%); mask-image:linear-gradient(to bottom,#000 0%,#000 56%,transparent 94%); }
+  .hero-vignette { background:linear-gradient(0deg,#54170bbc 0%,#8e260b70 43%,transparent 76%),linear-gradient(90deg,#6e14051f,transparent 70%); }
   .hero-layout { padding-bottom:25px; }
   .hero-kicker { margin-bottom:12px; font-size:.68rem; }
-  .cinematic-hero h1 { font-size:clamp(3.4rem,13vw,6rem); }
+  .cinematic-hero h1 { font-size:clamp(2.5rem,12vw,3.4rem); }
   .hero-bottom-row { display:block; margin-top:16px; }
   .hero-intro { max-width:310px; margin-top:12px; font-size:.94rem; }
   .hero-scroll { margin-top:14px; }
@@ -249,9 +250,6 @@ section[id] { scroll-margin-top:0; }
   .detail-visual-caption span { display:block; margin-top:7px; }
   .detail-story { grid-template-columns:1fr; }
 }
-@media(max-width:370px) {
-  .hero-portrait img { bottom:95px; }
-}
-@media(max-width:360px) { .cinematic-hero h1 { font-size:12vw; } .project-caption-end { display:block; } .project-caption-end > span { display:block; max-width:none; margin-bottom:12px; } }
+@media(max-width:360px) { .project-caption-end { display:block; } .project-caption-end > span { display:block; max-width:none; margin-bottom:12px; } }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .hero-portrait-visual,.hero-portrait img,.project-preview img,.project-preview .mockup { transition:none; } }
 [data-motion="off"] .service-art path,[data-motion="off"] .service-art polygon,[data-motion="off"] .service-art ellipse { opacity:1!important; stroke-dasharray:none!important; stroke-dashoffset:0!important; }

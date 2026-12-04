@@ -249,10 +249,12 @@ test('shows the real transparent portrait in the hero in both themes', async ({ 
 test('keeps the portrait composition at phone and tablet widths', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The desktop browser checks intermediate responsive widths.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [390, 768]) {
-    await page.setViewportSize({ width, height: 844 });
+  for (const [width, height] of [[320, 730], [375, 812], [390, 844], [414, 896], [430, 932], [768, 844]]) {
+    await page.setViewportSize({ width, height });
     await ready(page);
-    await expect(page.locator('.hero-portrait img')).toBeVisible();
+    const portrait = page.locator('.hero-portrait img');
+    await expect(portrait).toBeVisible();
+    await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await page.screenshot({ path: `test-results/hero-${width}.png` });
   }
