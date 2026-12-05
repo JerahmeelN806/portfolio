@@ -19,7 +19,7 @@ The end-to-end suite runs against the production build in Google Chrome. For Ver
 
 Project content lives in `src/data/` and is exposed through typed interfaces in `src/services/`. The contact form validates locally and opens an email draft. Connect a real contact service before enabling direct submissions.
 
-FixFlow and Afield use labeled illustrative mockups. The remaining project images are from the original portfolio. Add verified project repository/live URLs to `frontend/src/data/projects.ts` when available; the detail overlay will show those links automatically.
+FixFlow uses a screenshot of its live public site; Afield uses a labeled illustrative mockup. The remaining project images are from the original portfolio. Add verified project repository/live URLs to `frontend/src/data/projects.ts` when available; the detail overlay will show those links automatically.
 
 The hero uses Jerahmeel's background-removed photograph at `frontend/src/assets/portrait.webp`. The CV is a one-page summary drawn from the supplied brief, and its editable source is `frontend/docs/cv.html`.
 

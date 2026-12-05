@@ -48,6 +48,8 @@ test('opens an accessible project overlay and restores focus and scroll', async 
   await opener.click();
   const dialog = page.getByRole('dialog', { name: 'FixFlow.' });
   await expect(dialog).toBeVisible();
+  await expect(dialog.locator('img')).toHaveAttribute('src', '/projects/fixflow.webp');
+  await expect(dialog.getByRole('link', { name: 'Live website' })).toHaveAttribute('href', 'https://fixflow-lemon-nu.vercel.app/');
   await expect(dialog.getByText('Technical challenge')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('position', 'fixed');
   await expect(dialog.getByRole('button', { name: 'Close project details' })).toBeFocused();
