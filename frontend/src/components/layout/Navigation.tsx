@@ -23,12 +23,40 @@ export function Navigation() {
   const contactAnchor = useRef<HTMLDivElement>(null);
   const contactButton = useRef<HTMLButtonElement>(null);
   const mobileContactButton = useRef<HTMLButtonElement>(null);
+  const contactReturnFocus = useRef<HTMLElement | null>(null);
   const { enabled } = useAnimation();
+  const mobileOverlayOpen = open || mobileContactOpen;
+
+  const restoreContactFocus = useCallback(() => {
+    const trigger = contactReturnFocus.current;
+    requestAnimationFrame(() => (trigger?.isConnected ? trigger : contactButton.current)?.focus({ preventScroll: true }));
+  }, []);
+  const openContact = useCallback((trigger: HTMLElement | null) => {
+    contactReturnFocus.current = trigger;
+    if (innerWidth <= 900) setMobileContactOpen(true);
+    else setContactOpen(true);
+  }, []);
 
   const closeMobileContact = useCallback(() => {
     setMobileContactOpen(false);
-    mobileContactButton.current?.focus({ preventScroll: true });
-  }, []);
+    restoreContactFocus();
+  }, [restoreContactFocus]);
+
+  useEffect(() => {
+    const onExternalOpen = (event: Event) => {
+      const trigger = (event as CustomEvent<{ trigger: Element | null }>).detail?.trigger;
+      openContact(trigger instanceof HTMLElement ? trigger : null);
+    };
+    window.addEventListener('websy:open-contact', onExternalOpen);
+    return () => window.removeEventListener('websy:open-contact', onExternalOpen);
+  }, [openContact]);
+
+  useEffect(() => {
+    if (!mobileOverlayOpen) return;
+    const prior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prior; };
+  }, [mobileOverlayOpen]);
 
   useEffect(() => {
     let sectionObserver: IntersectionObserver | undefined;
@@ -59,8 +87,6 @@ export function Navigation() {
 
   useEffect(() => {
     if (!open) return;
-    const prior = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const frame = mobileContactOpen ? 0 : requestAnimationFrame(() => {
       if (!menu.current?.contains(document.activeElement)) menu.current?.querySelector('a')?.focus();
     });
@@ -69,20 +95,23 @@ export function Navigation() {
       if (event.key === 'Escape') { setOpen(false); menuButton.current?.focus(); }
       if (event.key !== 'Tab') return;
       const items = [...(menu.current?.querySelectorAll<HTMLElement>('a, button') ?? [])];
-      if (event.shiftKey && document.activeElement === themeButton.current) { event.preventDefault(); items.at(-1)?.focus(); }
-      else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); themeButton.current?.focus(); }
+      if (event.shiftKey && document.activeElement === contactButton.current) { event.preventDefault(); items.at(-1)?.focus(); }
+      else if (!event.shiftKey && document.activeElement === items.at(-1)) { event.preventDefault(); contactButton.current?.focus(); }
     };
+    window.addEventListener('keydown', onKey);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('keydown', onKey); };
+  }, [open, mobileContactOpen]);
+
+  useEffect(() => {
     const onResize = () => {
       if (innerWidth > 900) {
         setOpen(false);
-        setMobileContactOpen(false);
-        if (mobileContactOpen) requestAnimationFrame(() => contactButton.current?.focus({ preventScroll: true }));
-      }
+        if (mobileContactOpen) { setMobileContactOpen(false); requestAnimationFrame(() => contactButton.current?.focus({ preventScroll: true })); }
+      } else if (contactOpen) setContactOpen(false);
     };
-    window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
-    return () => { cancelAnimationFrame(frame); document.body.style.overflow = prior; window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); };
-  }, [open, mobileContactOpen]);
+    return () => window.removeEventListener('resize', onResize);
+  }, [mobileContactOpen, contactOpen]);
 
   useEffect(() => {
     if (!contactOpen) return;
@@ -91,7 +120,7 @@ export function Navigation() {
       if (!contactAnchor.current?.contains(event.target as Node)) setContactOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); setContactOpen(false); contactButton.current?.focus({ preventScroll: true }); }
+      if (event.key === 'Escape') { event.preventDefault(); setContactOpen(false); restoreContactFocus(); }
     };
     const onFocus = (event: FocusEvent) => {
       if (!contactAnchor.current?.contains(event.target as Node)) setContactOpen(false);
@@ -108,7 +137,7 @@ export function Navigation() {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
-  }, [contactOpen]);
+  }, [contactOpen, restoreContactFocus]);
 
   const close = () => setOpen(false);
   return <header className={`site-header ${active === 'home' ? 'on-hero' : 'on-light'}${open ? ' is-open' : ''}`}>
@@ -121,7 +150,10 @@ export function Navigation() {
       </nav>
       <div className="nav-actions">
         <div ref={contactAnchor} className="desktop-contact">
-          <ContactButton open={contactOpen} onClick={() => setContactOpen((value) => !value)} buttonRef={contactButton} controls="contact-menu" enabled={enabled} />
+          <ContactButton open={contactOpen || mobileContactOpen} onClick={() => {
+            if (contactOpen) setContactOpen(false);
+            else openContact(contactButton.current);
+          }} buttonRef={contactButton} controls={mobileContactOpen ? 'mobile-contact-sheet' : 'contact-menu'} enabled={enabled} />
           <AnimatePresence initial={false}>{contactOpen && <ContactMenu enabled={enabled} onNavigate={() => setContactOpen(false)} />}</AnimatePresence>
         </div>
         <ThemeToggle buttonRef={themeButton} />
@@ -130,7 +162,7 @@ export function Navigation() {
     </div>
     <AnimatePresence>{open && <motion.div ref={menu} id="mobile-menu" className="mobile-menu" initial={enabled ? { opacity: 0, y: -12 } : false} animate={{ opacity: 1, y: 0 }} exit={enabled ? { opacity: 0, y: -12 } : undefined} transition={{ duration: enabled ? .25 : 0 }}>
       <nav aria-label="Mobile navigation">{sections.map(({ id, label }, index) => <motion.a key={id} href={`#${id}`} onClick={close} aria-current={active === id ? 'location' : undefined} initial={enabled ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: enabled ? index * .035 : 0 }}>{label}</motion.a>)}
-        <ContactButton open={mobileContactOpen} onClick={() => setMobileContactOpen(true)} buttonRef={mobileContactButton} mobile controls="mobile-contact-sheet" enabled={enabled} />
+        <ContactButton open={mobileContactOpen} onClick={() => openContact(mobileContactButton.current)} buttonRef={mobileContactButton} mobile controls="mobile-contact-sheet" enabled={enabled} />
       </nav>
     </motion.div>}</AnimatePresence>
     <AnimatePresence initial={false}>{mobileContactOpen && <MobileContactSheet enabled={enabled} onClose={closeMobileContact} />}</AnimatePresence>

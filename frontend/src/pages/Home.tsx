@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Download, Github, Mail } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from '../components/animations/platform';
@@ -6,12 +6,11 @@ import { useAnimation } from '../components/animations/preferences';
 import { MaskReveal, StaggerReveal } from '../components/animations/Reveal';
 import { ServiceArtwork } from '../components/effects/ServiceArtwork';
 import { SkillsMarquee } from '../components/effects/SkillsMarquee';
-import { Footer } from '../components/layout/Footer';
 import { Sculpture } from '../components/three/Sculpture';
 import { profile, technologyGroups } from '../data/profile';
 import { projects } from '../data/projects';
 import portraitSrc from '../assets/portrait.webp';
-import { ContactForm } from '../features/contact/ContactForm';
+import { ContactSection } from '../features/contact/ContactSection';
 import { ProjectVisual } from '../features/projects/ProjectVisual';
 import type { Project } from '../types/portfolio';
 
@@ -106,8 +105,6 @@ function Philosophy() { return <section id="philosophy" className="section philo
 
 function Notes() { return <section id="notes" className="section notes-section container-width" aria-labelledby="notes-title"><div className="notes-head"><SectionLabel>In the notebook</SectionLabel><h2 id="notes-title">From My Desk:<br />Engineering Notes.</h2><p>Ideas in development. Articles will appear here once they are written and ready to share.</p></div><StaggerReveal className="notes-grid">{noteIdeas.map((note) => <article className="note-item" key={note.title}><div className="note-visual" aria-hidden="true"><span>{note.visual}</span><i /></div><span className="note-category">{note.category} / Draft idea</span><h3>{note.title}</h3><p>{note.summary}</p></article>)}</StaggerReveal></section>; }
 
-function Contact() { return <section id="contact" className="contact-section" aria-labelledby="contact-title"><div className="container-width"><SectionLabel>Start a conversation</SectionLabel><div className="contact-top"><div><h2 id="contact-title">Let’s Build Something<br /><em>Meaningful.</em></h2><p>Have an idea, opportunity or question? I’d like to hear about it.</p><div className="contact-links"><a href={`mailto:${profile.email}`}><Mail size={17} />{profile.email}</a><a href={profile.github}><Github size={17} />GitHub</a><a href={profile.cv} download>Download CV</a></div></div><ContactForm /></div></div><Footer /></section>; }
-
 export default function Home() {
   const [selected, setSelected] = useState<Project | null>(null);
   useEffect(() => {
@@ -124,7 +121,7 @@ export default function Home() {
     <Philosophy />
     <Notes />
     <SkillsMarquee />
-    <Contact />
+    <ContactSection />
     <AnimatePresence>{selected && <Suspense fallback={null}><ProjectDetailOverlay project={selected} onClose={() => setSelected(null)} /></Suspense>}</AnimatePresence>
   </>;
 }

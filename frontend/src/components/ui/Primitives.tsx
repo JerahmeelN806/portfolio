@@ -35,9 +35,9 @@ export function PageHeading({ label, icon, lines, accent, description }: { label
 }
 
 type ButtonProps = { children: ReactNode; variant?: 'primary' | 'secondary' | 'icon'; className?: string; label?: string;
-  onClick?: () => void; type?: 'button' | 'submit'; to?: string; href?: string; download?: boolean };
+  onClick?: () => void; type?: 'button' | 'submit'; to?: string; href?: string; download?: boolean; target?: string; rel?: string };
 
-export function MagneticButton({ children, variant = 'secondary', className = '', label, onClick, type = 'button', to, href, download }: ButtonProps) {
+export function MagneticButton({ children, variant = 'secondary', className = '', label, onClick, type = 'button', to, href, download, target, rel }: ButtonProps) {
   const { enabled } = useAnimation();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -55,7 +55,7 @@ export function MagneticButton({ children, variant = 'secondary', className = ''
     <span className="button-wrap" onPointerMove={move} onPointerLeave={reset}>
       <motion.span className="button-motion" style={enabled ? { x: smoothX, y: smoothY } : undefined} whileTap={enabled ? { scale: 0.97 } : undefined}>
         {to ? <Link to={to} className={classes} aria-label={label} onClick={onClick}>{children}</Link>
-          : href ? <a href={href} className={classes} aria-label={label} download={download || undefined}>{children}</a>
+          : href ? <a href={href} className={classes} aria-label={label} download={download || undefined} target={target} rel={rel}>{children}</a>
             : <button type={type} className={classes} aria-label={label} onClick={onClick}>{children}</button>}
       </motion.span>
     </span>

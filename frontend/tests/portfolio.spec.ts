@@ -62,6 +62,7 @@ test('opens an accessible project overlay and restores focus and scroll', async 
 test('validates the email draft without claiming delivery', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page);
+  await page.getByText('Write a project brief').click();
   const submit = page.getByRole('button', { name: 'Open Email Draft' });
   await submit.click();
   await expect(page.getByText('Enter your name.')).toBeVisible();
@@ -81,7 +82,7 @@ test('supports reduced motion and mobile menu controls', async ({ page, isMobile
   await expect(page.locator('[data-motion]')).toHaveAttribute('data-motion', 'off');
   await expect(page.locator('canvas')).toHaveCount(0);
   const cvLinks = page.getByRole('link', { name: 'Download CV' });
-  await expect(cvLinks).toHaveCount(3);
+  await expect(cvLinks).toHaveCount(2);
   for (const link of await cvLinks.all()) {
     await expect(link).toHaveAttribute('href', '/cv/Jerahmeel_Njoku_CV.pdf');
     await expect(link).toHaveAttribute('download', '');
@@ -122,7 +123,7 @@ test('opens an accessible contact panel in both themes', async ({ page, isMobile
     if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
     const trigger = isMobile
       ? page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: "Let's Talk" })
-      : page.getByRole('button', { name: "Let's Talk" });
+      : page.locator('.desktop-contact').getByRole('button', { name: "Let's Talk" });
     await trigger.click();
     const panel = page.getByRole('dialog', { name: isMobile ? "Let's Talk." : 'How would you like to talk?' });
     await expect(panel).toBeVisible();
@@ -149,7 +150,18 @@ test('opens an accessible contact panel in both themes', async ({ page, isMobile
       await page.getByRole('button', { name: 'Close menu' }).click();
       await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
     }
+    const contactCta = page.locator('#contact .contact-primary-action');
+    await contactCta.click();
+    await expect(page.getByRole('dialog', { name: isMobile ? "Let's Talk." : 'How would you like to talk?' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(contactCta).toBeFocused();
   }
+
+  const allSocials = page.getByRole('button', { name: 'All socials' });
+  await allSocials.click();
+  await expect(page.getByRole('dialog', { name: isMobile ? "Let's Talk." : 'How would you like to talk?' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(allSocials).toBeFocused();
 
   if (isMobile) {
     await page.getByRole('button', { name: 'Open menu' }).click();
@@ -160,12 +172,48 @@ test('opens an accessible contact panel in both themes', async ({ page, isMobile
     await page.setViewportSize({ width: 1024, height: 730 });
     await expect(page.getByRole('dialog', { name: "Let's Talk." })).toBeHidden();
     await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
-    await expect(page.getByRole('button', { name: "Let's Talk" })).toBeFocused();
+    await expect(page.locator('.desktop-contact').getByRole('button', { name: "Let's Talk" })).toBeFocused();
   } else {
-    await page.getByRole('button', { name: "Let's Talk" }).click();
+    await page.locator('.desktop-contact').getByRole('button', { name: "Let's Talk" }).click();
     await page.mouse.click(20, 140);
     await expect(page.getByRole('dialog', { name: 'How would you like to talk?' })).toBeHidden();
   }
+});
+
+test('keeps the redesigned contact and footer usable across design widths', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The desktop browser checks all requested responsive widths.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    for (const [width, height] of [[320, 730], [375, 812], [390, 844], [430, 932], [768, 844], [1024, 768], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+      await expect(page.getByRole('heading', { name: "Have a project in mind? Let's build something." })).toBeVisible();
+      await expect(page.locator('.desktop-contact').getByRole('button', { name: "Let's Talk" })).toBeVisible();
+      await expect(page.getByRole('link', { name: /View my CV/ }).last()).toHaveAttribute('href', '/cv/Jerahmeel_Njoku_CV.pdf');
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await page.locator('#contact').screenshot({ path: `test-results/contact-footer-${theme}-${width}.png` });
+      if (width === 320 || width === 390 || width === 1440) await page.screenshot({ path: `test-results/contact-viewport-${theme}-${width}.png` });
+      await page.locator('.desktop-contact').getByRole('button', { name: "Let's Talk" }).click();
+      const dialog = page.getByRole('dialog', { name: width <= 900 ? "Let's Talk." : 'How would you like to talk?' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole('link')).toHaveCount(3);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      if (width === 320 || width === 1440) await page.screenshot({ path: `test-results/contact-nav-${theme}-${width}.png` });
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const allSocials = page.getByRole('button', { name: 'All socials' });
+  await allSocials.click();
+  await expect(page.getByRole('dialog', { name: 'How would you like to talk?' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(allSocials).toBeFocused();
+  await page.getByRole('link', { name: 'Back to top' }).click();
+  await expect(page).toHaveURL(/#home$/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
 });
 
 test('redirects legacy public routes into the single page', async ({ page }) => {
@@ -208,7 +256,7 @@ test('switches themes while scrolled and restores the saved theme', async ({ pag
     await page.locator('#technology').scrollIntoViewIfNeeded();
     await page.locator('#technology').screenshot({ path: 'test-results/theme-dark-marquee-desktop.png' });
     await page.locator('.project-entry').first().screenshot({ path: 'test-results/theme-dark-project-desktop.png' });
-    await page.locator('.contact-top').screenshot({ path: 'test-results/theme-dark-contact-desktop.png' });
+    await page.locator('.contact-stage').screenshot({ path: 'test-results/theme-dark-contact-desktop.png' });
   } else {
     await page.screenshot({ path: 'test-results/theme-dark-mobile.png' });
   }

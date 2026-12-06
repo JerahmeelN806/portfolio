@@ -9,6 +9,7 @@ import './styles/editorial.css';
 import './styles/single-page.css';
 import './styles/theme-marquee.css';
 import './styles/contact-menu.css';
+import './styles/contact-footer.css';
 import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(

@@ -38,10 +38,18 @@
 
 .contact-trigger--mobile { display: none; }
 @media (max-width: 900px) {
-  .desktop-contact { display: none; }
+  .desktop-contact { display: block; }
+  .desktop-contact .contact-trigger { min-height: 40px; padding-inline: 13px; }
   .mobile-menu .contact-trigger--mobile { display: flex; justify-content: space-between; width: 100%; min-height: 61px; padding: 13px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: inherit; font: 650 clamp(2rem, 7vw, 4rem)/1.2 var(--font-display); letter-spacing: -.05em; box-shadow: none; }
   .mobile-menu .contact-trigger--mobile:hover, .mobile-menu .contact-trigger--mobile[aria-expanded='true'] { background: transparent; color: var(--accent-text); box-shadow: none; transform: none; }
   .mobile-menu .contact-trigger--mobile .contact-trigger-arrow svg { width: 25px; height: 25px; }
+}
+@media (max-width: 650px) {
+  .site-header-inner { gap: 7px; }
+  .site-header .brand > span { display: none; }
+  .nav-actions { gap: 6px; }
+  .desktop-contact .contact-trigger { min-height: 39px; gap: 6px; padding-inline: 11px; font-size: .76rem; }
+  .site-header .theme-toggle, .site-header .menu-button { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .contact-trigger, .contact-menu-item, .contact-menu-icon, .contact-menu-item-arrow, .contact-sheet-header button { transition: none; }
