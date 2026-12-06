@@ -1,12 +1,11 @@
 import { Atom, Braces, CodeXml, Database, FileCode2, GitBranch, Github, Layers3, Monitor, Smartphone, Terminal, Wind, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { contactDetails } from './contact';
 
 export const profile = {
   name: 'Jerahmeel Njoku',
   role: 'Full-Stack Developer',
-  email: 'jerahmeel657@gmail.com',
-  github: 'https://github.com/JerahmeelN806',
-  cv: '/cv/Jerahmeel_Njoku_CV.pdf',
+  ...contactDetails,
 } as const;
 
 export interface Technology {

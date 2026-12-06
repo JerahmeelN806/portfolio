@@ -111,6 +111,63 @@ test('supports reduced motion and mobile menu controls', async ({ page, isMobile
   }
 });
 
+test('opens an accessible contact panel in both themes', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  await page.locator('#projects').scrollIntoViewIfNeeded();
+  const themeButton = page.getByRole('button', { name: 'Switch to dark mode' });
+
+  for (const theme of ['light', 'dark'] as const) {
+    if (theme === 'dark') await themeButton.click();
+    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+    const trigger = isMobile
+      ? page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: "Let's Talk" })
+      : page.getByRole('button', { name: "Let's Talk" });
+    await trigger.click();
+    const panel = page.getByRole('dialog', { name: isMobile ? "Let's Talk." : 'How would you like to talk?' });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('link', { name: /Email/ })).toHaveAttribute('href', 'mailto:jerahmeel657@gmail.com');
+    await expect(panel.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/JerahmeelN806');
+    await expect(panel.getByRole('link', { name: /GitHub/ })).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(panel.getByRole('link', { name: /View my CV/ })).toHaveAttribute('href', '/cv/Jerahmeel_Njoku_CV.pdf');
+    await expect(panel.getByRole('link')).toHaveCount(3);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.mouse.move(12, 150);
+    await page.screenshot({ path: `test-results/contact-menu-${theme}-${isMobile ? 'mobile' : 'desktop'}.png` });
+    if (isMobile) {
+      await expect(panel.getByRole('button', { name: 'Close contact sheet' })).toBeFocused();
+      await panel.getByRole('link', { name: /View my CV/ }).focus();
+      await page.keyboard.press('Tab');
+      await expect(panel.getByRole('button', { name: 'Close contact sheet' })).toBeFocused();
+    } else {
+      await expect(panel.getByRole('link', { name: /Email/ })).toBeFocused();
+    }
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    if (isMobile) {
+      await page.getByRole('button', { name: 'Close menu' }).click();
+      await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
+    }
+  }
+
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: "Let's Talk" }).click();
+    await page.locator('.contact-sheet-backdrop').click({ position: { x: 8, y: 8 } });
+    await expect(page.getByRole('dialog', { name: "Let's Talk." })).toBeHidden();
+    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('button', { name: "Let's Talk" }).click();
+    await page.setViewportSize({ width: 1024, height: 730 });
+    await expect(page.getByRole('dialog', { name: "Let's Talk." })).toBeHidden();
+    await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+    await expect(page.getByRole('button', { name: "Let's Talk" })).toBeFocused();
+  } else {
+    await page.getByRole('button', { name: "Let's Talk" }).click();
+    await page.mouse.click(20, 140);
+    await expect(page.getByRole('dialog', { name: 'How would you like to talk?' })).toBeHidden();
+  }
+});
+
 test('redirects legacy public routes into the single page', async ({ page }) => {
   await page.goto('/about');
   await expect(page).toHaveURL(/\/$/);
