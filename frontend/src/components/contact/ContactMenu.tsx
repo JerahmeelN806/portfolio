@@ -1,23 +1,19 @@
-import { ArrowUpRight, Check, Copy, FileText, Linkedin, Mail, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, FileText, X } from 'lucide-react';
 import { motion } from 'motion/react';
+import { FaDiscord, FaGithub, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa6';
+import { MdEmail } from 'react-icons/md';
 import { useEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { createPortal } from 'react-dom';
-import { siDiscord, siGithub, siInstagram, siWhatsapp } from 'simple-icons';
 import { contactChannels, cvDestination } from '../../data/contact';
 import type { ContactDestination, ContactId } from '../../data/contact';
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const brandPaths: Partial<Record<ContactId, string>> = {
-  whatsapp: siWhatsapp.path, discord: siDiscord.path,
-  github: siGithub.path, instagram: siInstagram.path,
-};
-
 export function ContactPlatformIcon({ id, size = 20 }: { id: ContactId; size?: number }) {
-  if (id === 'email') return <Mail size={size} strokeWidth={1.8} aria-hidden="true" />;
   if (id === 'cv') return <FileText size={size} strokeWidth={1.8} aria-hidden="true" />;
-  if (id === 'linkedin') return <Linkedin size={size} strokeWidth={1.8} aria-hidden="true" />;
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={brandPaths[id]} /></svg>;
+  const icons = { linkedin: FaLinkedinIn, github: FaGithub, email: MdEmail, whatsapp: FaWhatsapp, discord: FaDiscord };
+  const Icon = icons[id];
+  return <Icon size={size} aria-hidden="true" />;
 }
 
 export function ContactButton({ open, onClick, buttonRef, mobile = false, controls, enabled }: {
@@ -51,7 +47,7 @@ export function ContactMenuItem({ destination, index, enabled, onNavigate }: {
   useEffect(() => () => { if (timeout.current) clearTimeout(timeout.current); }, []);
   const content = <>
     <span className="contact-menu-icon" aria-hidden="true"><ContactPlatformIcon id={destination.id} /></span>
-    <span className="contact-menu-item-copy"><strong>{destination.label}</strong><small>{copyStatus || destination.detail}</small></span>
+    <span className="contact-menu-item-copy"><strong>{destination.label}</strong><small>{destination.detail}</small></span>
     {destination.copyText ? (copyStatus === 'Copied to clipboard' ? <Check className="contact-menu-item-arrow" size={16} aria-hidden="true" /> : <Copy className="contact-menu-item-arrow" size={16} aria-hidden="true" />)
       : <ArrowUpRight className="contact-menu-item-arrow" size={16} aria-hidden="true" />}
   </>;
@@ -61,13 +57,18 @@ export function ContactMenuItem({ destination, index, enabled, onNavigate }: {
     transition: { duration: enabled ? .26 : 0, delay: enabled ? .07 + index * .045 : 0, ease },
     whileHover: enabled ? { x: 3 } : undefined,
   };
-  if (destination.copyText) return <motion.button type="button" className="contact-menu-item" aria-label={`Copy ${destination.label} username`}
+  if (destination.copyText) return <motion.button type="button" className="contact-menu-item contact-menu-item--copy" aria-label={`Copy ${destination.label} username`}
     onClick={async () => {
       try { await navigator.clipboard.writeText(destination.copyText!); setCopyStatus('Copied to clipboard'); }
       catch { setCopyStatus('Unable to copy'); }
       if (timeout.current) clearTimeout(timeout.current);
       timeout.current = setTimeout(() => setCopyStatus(''), 2600);
-    }} {...animation}>{content}<span className="sr-only" role="status" aria-live="polite">{copyStatus}</span></motion.button>;
+    }} {...animation}>{content}<span className="sr-only" role="status" aria-live="polite">{copyStatus}</span>
+      <motion.span className="contact-copy-toast" aria-hidden="true" initial={false}
+        animate={{ opacity: copyStatus === 'Copied to clipboard' ? 1 : 0, y: copyStatus === 'Copied to clipboard' ? 0 : 5, scale: copyStatus === 'Copied to clipboard' ? 1 : .96 }}>
+        <Check size={13} /> Copied
+      </motion.span>
+    </motion.button>;
   return <motion.a className="contact-menu-item" href={destination.href}
     target={destination.newTab ? '_blank' : undefined} rel={destination.newTab ? 'noopener noreferrer' : undefined}
     onClick={onNavigate} {...animation}>{content}</motion.a>;

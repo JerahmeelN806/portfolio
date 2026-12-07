@@ -46,6 +46,9 @@
 .footer-chip--accent { border-color: var(--accent-control); background: var(--accent-control); color: #fff; }
 .footer-chip--accent:hover { border-color: #b91c0c; background: #b91c0c; color: #fff; }
 .footer-social { width: 38px; padding: 0; }
+.footer-social--copy { position: relative; }
+.footer-copy-toast { position: absolute; left: 50%; bottom: calc(100% + 8px); padding: 5px 8px; border-radius: 999px; background: var(--accent-control); color: #fff; font: 650 .64rem/1 var(--font-display); opacity: 0; transform: translate(-50%, 5px) scale(.96); transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+.footer-copy-toast.is-visible { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .footer-social svg { transition: transform .22s ease; }
 .footer-social:hover svg { transform: scale(1.12); }
 .footer-end { display: flex; align-items: center; gap: 15px; flex: none; color: var(--muted); font: 500 .7rem/1.35 var(--font-mono); white-space: nowrap; }

@@ -11,6 +11,8 @@
 .contact-menu-eyebrow { margin: 0 8px 14px; color: var(--muted); font: 600 .68rem/1.4 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
 .contact-menu-list { display: grid; gap: 3px; }
 .contact-menu-item { display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 69px; padding: 9px 8px; border-radius: 13px; color: var(--text); text-decoration: none; transition: background-color .22s ease, color .22s ease; }
+.contact-menu-item--copy { position: relative; width: 100%; text-align: left; }
+.contact-copy-toast { position: absolute; right: 7px; bottom: -4px; display: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; border-radius: 999px; background: var(--accent-control); color: #fff; font: 650 .65rem/1 var(--font-display); box-shadow: 0 7px 18px #6e1e0d35; pointer-events: none; }
 .contact-menu-item:hover, .contact-menu-item:focus-visible { background: color-mix(in srgb, var(--orange) 8%, var(--bg)); }
 .contact-menu-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); transition: background-color .24s ease, border-color .24s ease, color .24s ease, transform .24s ease; }
 .contact-menu-item:hover .contact-menu-icon, .contact-menu-item:focus-visible .contact-menu-icon { border-color: var(--accent-control); background: var(--accent-control); color: #fff; transform: scale(1.04); }

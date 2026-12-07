@@ -1,27 +1,25 @@
-// Every value imported into this client build is public. Add optional values only
-// when you intend to publish them, and enable the corresponding channel then.
+// This module is bundled into the public site. Only enable a contact method
+// when its value is ready to be published.
+export const contactConfig = {
+  linkedin: { enabled: false, profileUrl: '', detail: 'Connect on LinkedIn' },
+  github: { enabled: true, profileUrl: 'https://github.com/JerahmeelN806' },
+  email: { enabled: true, address: 'jerahmeel657@gmail.com' },
+  whatsapp: {
+    enabled: false,
+    // International digits only, without +, spaces, or punctuation.
+    professionalNumber: '',
+    detail: 'Start a WhatsApp conversation',
+  },
+  discord: { enabled: false, username: '' },
+} as const;
+
 export const contactDetails = {
-  email: 'jerahmeel657@gmail.com',
-  github: 'https://github.com/JerahmeelN806',
+  email: contactConfig.email.address,
+  github: contactConfig.github.profileUrl,
   cv: '/cv/Jerahmeel_Njoku_CV.pdf',
 } as const;
 
-type OptionalLink = { enabled: boolean; href: string; detail: string };
-type OptionalCopy = { enabled: boolean; username: string };
-
-export const optionalPublicContacts: {
-  whatsapp: OptionalLink;
-  discord: OptionalCopy;
-  linkedin: OptionalLink;
-  instagram: OptionalLink;
-} = {
-  whatsapp: { enabled: false, href: '', detail: 'Message me on WhatsApp' },
-  discord: { enabled: false, username: '' },
-  linkedin: { enabled: false, href: '', detail: 'Connect on LinkedIn' },
-  instagram: { enabled: false, href: '', detail: 'Follow on Instagram' },
-};
-
-export type ContactId = 'whatsapp' | 'email' | 'discord' | 'linkedin' | 'github' | 'instagram' | 'cv';
+export type ContactId = 'linkedin' | 'github' | 'email' | 'whatsapp' | 'discord' | 'cv';
 export interface ContactDestination {
   id: ContactId;
   label: string;
@@ -39,21 +37,20 @@ function validPublicUrl(href: string, host: string) {
 }
 
 const channels: ContactDestination[] = [];
-if (optionalPublicContacts.whatsapp.enabled && validPublicUrl(optionalPublicContacts.whatsapp.href, 'wa.me')) {
-  channels.push({ id: 'whatsapp', label: 'WhatsApp', detail: optionalPublicContacts.whatsapp.detail, href: optionalPublicContacts.whatsapp.href, newTab: true });
+if (contactConfig.linkedin.enabled && validPublicUrl(contactConfig.linkedin.profileUrl, 'linkedin.com')) {
+  channels.push({ id: 'linkedin', label: 'LinkedIn', detail: contactConfig.linkedin.detail, href: contactConfig.linkedin.profileUrl, newTab: true });
 }
-channels.push({ id: 'email', label: 'Email', detail: contactDetails.email, href: `mailto:${contactDetails.email}` });
-if (optionalPublicContacts.discord.enabled && optionalPublicContacts.discord.username.trim()) {
-  channels.push({ id: 'discord', label: 'Discord', detail: optionalPublicContacts.discord.username, copyText: optionalPublicContacts.discord.username });
+if (contactConfig.github.enabled && validPublicUrl(contactConfig.github.profileUrl, 'github.com')) {
+  channels.push({ id: 'github', label: 'GitHub', detail: `@${new URL(contactConfig.github.profileUrl).pathname.replace(/^\//, '')}`, href: contactConfig.github.profileUrl, newTab: true });
 }
-if (optionalPublicContacts.linkedin.enabled && validPublicUrl(optionalPublicContacts.linkedin.href, 'linkedin.com')) {
-  channels.push({ id: 'linkedin', label: 'LinkedIn', detail: optionalPublicContacts.linkedin.detail, href: optionalPublicContacts.linkedin.href, newTab: true });
+if (contactConfig.email.enabled && /^\S+@\S+\.\S+$/.test(contactConfig.email.address)) {
+  channels.push({ id: 'email', label: 'Email', detail: contactConfig.email.address, href: `mailto:${contactConfig.email.address}` });
 }
-if (validPublicUrl(contactDetails.github, 'github.com')) {
-  channels.push({ id: 'github', label: 'GitHub', detail: `@${new URL(contactDetails.github).pathname.replace(/^\//, '')}`, href: contactDetails.github, newTab: true });
+if (contactConfig.whatsapp.enabled && /^\d{7,15}$/.test(contactConfig.whatsapp.professionalNumber)) {
+  channels.push({ id: 'whatsapp', label: 'WhatsApp', detail: contactConfig.whatsapp.detail, href: `https://wa.me/${contactConfig.whatsapp.professionalNumber}`, newTab: true });
 }
-if (optionalPublicContacts.instagram.enabled && validPublicUrl(optionalPublicContacts.instagram.href, 'instagram.com')) {
-  channels.push({ id: 'instagram', label: 'Instagram', detail: optionalPublicContacts.instagram.detail, href: optionalPublicContacts.instagram.href, newTab: true });
+if (contactConfig.discord.enabled && contactConfig.discord.username.trim()) {
+  channels.push({ id: 'discord', label: 'Discord', detail: contactConfig.discord.username, copyText: contactConfig.discord.username });
 }
 export const contactChannels: readonly ContactDestination[] = channels;
 
