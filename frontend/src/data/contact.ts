@@ -1,5 +1,7 @@
-// This module is bundled into the public site. Only enable a contact method
-// when its value is ready to be published.
+type AdditionalPlatform = { id: string; enabled: boolean; label: string; detail: string; profileUrl: string };
+
+// Confirm ownership before enabling a destination. This file ships with the site,
+// so leave unpublished handles, addresses, and numbers blank.
 export const contactConfig = {
   linkedin: { enabled: false, profileUrl: '', detail: 'Connect on LinkedIn' },
   github: { enabled: true, profileUrl: 'https://github.com/JerahmeelN806' },
@@ -11,6 +13,7 @@ export const contactConfig = {
     detail: 'Start a WhatsApp conversation',
   },
   discord: { enabled: false, username: '' },
+  additionalPlatforms: [] as readonly AdditionalPlatform[],
 } as const;
 
 export const contactDetails = {
@@ -19,7 +22,7 @@ export const contactDetails = {
   cv: '/cv/Jerahmeel_Njoku_CV.pdf',
 } as const;
 
-export type ContactId = 'linkedin' | 'github' | 'email' | 'whatsapp' | 'discord' | 'cv';
+export type ContactId = 'linkedin' | 'github' | 'email' | 'whatsapp' | 'discord' | 'cv' | `platform:${string}`;
 export interface ContactDestination {
   id: ContactId;
   label: string;
@@ -29,33 +32,44 @@ export interface ContactDestination {
   newTab?: boolean;
 }
 
-function validPublicUrl(href: string, host: string) {
+function validPublicUrl(href: string, host?: string) {
   try {
     const url = new URL(href);
-    return url.protocol === 'https:' && (url.hostname === host || url.hostname.endsWith(`.${host}`));
+    return url.protocol === 'https:' && !url.username && !url.password &&
+      (!host || ((url.hostname === host || url.hostname.endsWith(`.${host}`)) && url.pathname !== '/'));
   } catch { return false; }
 }
 
 const channels: ContactDestination[] = [];
+export const publicEmail = contactConfig.email.enabled && /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(contactConfig.email.address)
+  ? { address: contactConfig.email.address, href: `mailto:${contactConfig.email.address}` }
+  : undefined;
+if (publicEmail) {
+  channels.push({ id: 'email', label: 'Email', detail: publicEmail.address, href: publicEmail.href });
+}
 if (contactConfig.linkedin.enabled && validPublicUrl(contactConfig.linkedin.profileUrl, 'linkedin.com')) {
   channels.push({ id: 'linkedin', label: 'LinkedIn', detail: contactConfig.linkedin.detail, href: contactConfig.linkedin.profileUrl, newTab: true });
 }
 if (contactConfig.github.enabled && validPublicUrl(contactConfig.github.profileUrl, 'github.com')) {
   channels.push({ id: 'github', label: 'GitHub', detail: `@${new URL(contactConfig.github.profileUrl).pathname.replace(/^\//, '')}`, href: contactConfig.github.profileUrl, newTab: true });
 }
-if (contactConfig.email.enabled && /^\S+@\S+\.\S+$/.test(contactConfig.email.address)) {
-  channels.push({ id: 'email', label: 'Email', detail: contactConfig.email.address, href: `mailto:${contactConfig.email.address}` });
-}
 if (contactConfig.whatsapp.enabled && /^\d{7,15}$/.test(contactConfig.whatsapp.professionalNumber)) {
   channels.push({ id: 'whatsapp', label: 'WhatsApp', detail: contactConfig.whatsapp.detail, href: `https://wa.me/${contactConfig.whatsapp.professionalNumber}`, newTab: true });
 }
 if (contactConfig.discord.enabled && contactConfig.discord.username.trim()) {
-  channels.push({ id: 'discord', label: 'Discord', detail: contactConfig.discord.username, copyText: contactConfig.discord.username });
+  const username = contactConfig.discord.username.trim();
+  channels.push({ id: 'discord', label: 'Discord', detail: username, copyText: username });
+}
+for (const platform of contactConfig.additionalPlatforms) {
+  if (!platform.enabled || !platform.id.trim() || !platform.label.trim() || !platform.detail.trim() || !validPublicUrl(platform.profileUrl)) continue;
+  const id = `platform:${platform.id.trim()}` as const;
+  if (channels.some((channel) => channel.id === id)) continue;
+  channels.push({ id, label: platform.label.trim(), detail: platform.detail.trim(), href: platform.profileUrl, newTab: true });
 }
 export const contactChannels: readonly ContactDestination[] = channels;
 
 export const cvDestination: ContactDestination = {
-  id: 'cv', label: 'View my CV', detail: 'Read it, then download the PDF',
+  id: 'cv', label: 'View my CV', detail: 'Open or download the PDF',
   href: contactDetails.cv, newTab: true,
 };
 

@@ -4,8 +4,7 @@ import { gsap } from '../../components/animations/platform';
 import { useAnimation } from '../../components/animations/preferences';
 import { Footer } from '../../components/layout/Footer';
 import { MagneticButton } from '../../components/ui/Primitives';
-import { requestContactMenu } from '../../data/contact';
-import { profile } from '../../data/profile';
+import { contactDetails, publicEmail, requestContactMenu } from '../../data/contact';
 import { ContactForm } from './ContactForm';
 
 export function ContactSection() {
@@ -16,7 +15,7 @@ export function ContactSection() {
     if (!enabled || !stage.current) return;
     const context = gsap.context(() => {
       gsap.from('.contact-headline-ink', {
-        yPercent: 108, opacity: .4, duration: 1.05, stagger: .13, ease: 'power3.out',
+        yPercent: 105, opacity: .35, duration: .92, stagger: .12, ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: { trigger: stage.current, start: 'top 77%', once: true },
       });
@@ -32,26 +31,26 @@ export function ContactSection() {
   return <section id="contact" className="contact-section contact-editorial-section" aria-labelledby="contact-title">
     <div className="contact-editorial-shell">
       <div ref={stage} className="container-width contact-stage">
-        <span className="contact-index contact-stage-reveal">04 / CONTACT</span>
+        <div className="contact-stage-rule contact-stage-reveal"><span className="contact-index">04 / CONTACT</span></div>
         <h2 id="contact-title" className="contact-headline" aria-label="Have a project in mind? Let's build something.">
           <span className="contact-headline-mask" aria-hidden="true"><span className="contact-headline-ink">Have a project in mind?</span></span>
-          <span className="contact-headline-mask" aria-hidden="true"><span className="contact-headline-ink">Let&apos;s build something<span className="contact-headline-period">.</span></span></span>
+          <span className="contact-headline-mask contact-headline-mask--accent" aria-hidden="true"><span className="contact-headline-ink">Let&apos;s build something.</span></span>
         </h2>
         <div className="contact-stage-bottom">
           <div className="contact-stage-copy contact-stage-reveal">
-            <p>Have an idea for a website, web application or digital product? Let&apos;s turn it into something functional, beautiful and meaningful.</p>
-            <a className="contact-email-link" href={`mailto:${profile.email}`}><Mail size={17} aria-hidden="true" /> Email me <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <p>From an idea to a fully functional digital product. I&apos;m open to discussing projects, collaborations and development opportunities.</p>
+            {publicEmail && <a className="contact-email-link" href={publicEmail.href}><Mail size={17} aria-hidden="true" /> Email me <ArrowUpRight size={16} aria-hidden="true" /></a>}
           </div>
           <div className="contact-stage-actions contact-stage-reveal">
             <MagneticButton variant="primary" className="contact-primary-action" onClick={requestContactMenu}>Let&apos;s Talk <ArrowUpRight size={18} aria-hidden="true" /></MagneticButton>
-            <MagneticButton href={profile.cv} target="_blank" rel="noopener noreferrer" className="contact-secondary-action">View my CV <ArrowUpRight size={18} aria-hidden="true" /></MagneticButton>
+            <MagneticButton href={contactDetails.cv} target="_blank" rel="noopener noreferrer" className="contact-secondary-action">View my CV <ArrowUpRight size={18} aria-hidden="true" /></MagneticButton>
           </div>
         </div>
       </div>
-      <details className="container-width contact-brief">
+      {publicEmail && <details className="container-width contact-brief">
         <summary><span>Have the details ready?</span><strong>Write a project brief <ArrowUpRight size={18} aria-hidden="true" /></strong></summary>
         <div className="contact-brief-body"><p>Your message opens as an email draft, ready for you to review and send.</p><ContactForm /></div>
-      </details>
+      </details>}
       <Footer />
     </div>
   </section>;

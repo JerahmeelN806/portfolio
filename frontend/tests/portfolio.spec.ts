@@ -132,10 +132,12 @@ test('opens an accessible contact panel in both themes', async ({ page, isMobile
     await expect(panel.getByRole('link', { name: /GitHub/ })).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(panel.getByRole('link', { name: /View my CV/ })).toHaveAttribute('href', '/cv/Jerahmeel_Njoku_CV.pdf');
     await expect(panel.getByRole('link')).toHaveCount(3);
+    await expect(panel.getByRole('separator')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await page.mouse.move(12, 150);
     await page.screenshot({ path: `test-results/contact-menu-${theme}-${isMobile ? 'mobile' : 'desktop'}.png` });
     if (isMobile) {
+      await expect(page.locator('#root')).toHaveAttribute('inert', '');
       await expect(panel.getByRole('button', { name: 'Close contact sheet' })).toBeFocused();
       await panel.getByRole('link', { name: /View my CV/ }).focus();
       await page.keyboard.press('Tab');
@@ -145,6 +147,7 @@ test('opens an accessible contact panel in both themes', async ({ page, isMobile
     }
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
+    await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
     await expect(trigger).toBeFocused();
     if (isMobile) {
       await page.getByRole('button', { name: 'Close menu' }).click();
@@ -186,7 +189,7 @@ test('keeps the redesigned contact and footer usable across design widths', asyn
   await ready(page);
   for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark mode' }).click();
-    for (const [width, height] of [[320, 730], [375, 812], [390, 844], [430, 932], [768, 844], [1024, 768], [1440, 900]]) {
+    for (const [width, height] of [[320, 730], [375, 812], [390, 844], [430, 932], [768, 844], [1024, 768], [1440, 900], [1920, 1080]]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => document.getElementById('contact')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
       await expect(page.getByRole('heading', { name: "Have a project in mind? Let's build something." })).toBeVisible();
@@ -206,6 +209,12 @@ test('keeps the redesigned contact and footer usable across design widths', asyn
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/JerahmeelN806');
+  await footer.getByRole('link', { name: 'Work', exact: true }).click();
+  await expect(page).toHaveURL(/#projects$/);
+  await footer.getByRole('link', { name: 'About me' }).click();
+  await expect(page).toHaveURL(/#about$/);
   const allSocials = page.getByRole('button', { name: 'All socials' });
   await allSocials.click();
   await expect(page.getByRole('dialog', { name: 'How would you like to talk?' })).toBeVisible();

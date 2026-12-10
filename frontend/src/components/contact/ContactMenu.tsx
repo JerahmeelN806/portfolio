@@ -1,8 +1,8 @@
-import { ArrowUpRight, Check, Copy, FileText, X } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowUpRight, Check, Copy, FileText, Globe, X } from 'lucide-react';
+import { motion, useIsPresent } from 'motion/react';
 import { FaDiscord, FaGithub, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa6';
 import { MdEmail } from 'react-icons/md';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { contactChannels, cvDestination } from '../../data/contact';
@@ -11,8 +11,8 @@ import type { ContactDestination, ContactId } from '../../data/contact';
 const ease = [0.22, 1, 0.36, 1] as const;
 export function ContactPlatformIcon({ id, size = 20 }: { id: ContactId; size?: number }) {
   if (id === 'cv') return <FileText size={size} strokeWidth={1.8} aria-hidden="true" />;
-  const icons = { linkedin: FaLinkedinIn, github: FaGithub, email: MdEmail, whatsapp: FaWhatsapp, discord: FaDiscord };
-  const Icon = icons[id];
+  const icons: Partial<Record<ContactId, typeof FaGithub>> = { linkedin: FaLinkedinIn, github: FaGithub, email: MdEmail, whatsapp: FaWhatsapp, discord: FaDiscord };
+  const Icon = icons[id] ?? Globe;
   return <Icon size={size} aria-hidden="true" />;
 }
 
@@ -26,7 +26,7 @@ export function ContactButton({ open, onClick, buttonRef, mobile = false, contro
 }) {
   return <motion.button ref={buttonRef} type="button"
     className={`contact-trigger${mobile ? ' contact-trigger--mobile' : ''}`}
-    aria-haspopup="dialog" aria-expanded={open} aria-controls={controls}
+    aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? controls : undefined}
     onClick={onClick} whileTap={enabled ? { scale: .97 } : undefined}>
     <span>Let&apos;s Talk</span>
     <motion.span className="contact-trigger-arrow" aria-hidden="true"
@@ -55,7 +55,6 @@ export function ContactMenuItem({ destination, index, enabled, onNavigate }: {
     initial: enabled ? { opacity: 0, y: 8 } : false,
     animate: { opacity: 1, y: 0 },
     transition: { duration: enabled ? .26 : 0, delay: enabled ? .07 + index * .045 : 0, ease },
-    whileHover: enabled ? { x: 3 } : undefined,
   };
   if (destination.copyText) return <motion.button type="button" className="contact-menu-item contact-menu-item--copy" aria-label={`Copy ${destination.label} username`}
     onClick={async () => {
@@ -65,11 +64,12 @@ export function ContactMenuItem({ destination, index, enabled, onNavigate }: {
       timeout.current = setTimeout(() => setCopyStatus(''), 2600);
     }} {...animation}>{content}<span className="sr-only" role="status" aria-live="polite">{copyStatus}</span>
       <motion.span className="contact-copy-toast" aria-hidden="true" initial={false}
-        animate={{ opacity: copyStatus === 'Copied to clipboard' ? 1 : 0, y: copyStatus === 'Copied to clipboard' ? 0 : 5, scale: copyStatus === 'Copied to clipboard' ? 1 : .96 }}>
+        animate={{ opacity: copyStatus === 'Copied to clipboard' ? 1 : 0, y: enabled && copyStatus !== 'Copied to clipboard' ? 5 : 0 }}
+        transition={{ duration: enabled ? .2 : 0 }}>
         <Check size={13} /> Copied
       </motion.span>
     </motion.button>;
-  return <motion.a className="contact-menu-item" href={destination.href}
+  return <motion.a className={destination.id === 'cv' ? 'contact-menu-item contact-menu-item--cv' : 'contact-menu-item'} href={destination.href}
     target={destination.newTab ? '_blank' : undefined} rel={destination.newTab ? 'noopener noreferrer' : undefined}
     onClick={onNavigate} {...animation}>{content}</motion.a>;
 }
@@ -77,16 +77,18 @@ export function ContactMenuItem({ destination, index, enabled, onNavigate }: {
 function ContactPanelContent({ titleId, enabled, onNavigate }: { titleId: string; enabled: boolean; onNavigate: () => void }) {
   return <div className="contact-panel-content">
     <p id={titleId} className="contact-menu-eyebrow">How would you like to talk?</p>
-    <div className="contact-menu-list">
+    {contactChannels.length > 0 && <><div className="contact-menu-list">
       {contactChannels.map((destination, index) => <ContactMenuItem key={destination.id} destination={destination} index={index} enabled={enabled} onNavigate={onNavigate} />)}
     </div>
-    <div className="contact-menu-divider" role="separator" />
+    <div className="contact-menu-divider" role="separator" /></>}
     <ContactMenuItem destination={cvDestination} index={contactChannels.length} enabled={enabled} onNavigate={onNavigate} />
   </div>;
 }
 
 export function ContactMenu({ enabled, onNavigate }: { enabled: boolean; onNavigate: () => void }) {
+  const present = useIsPresent();
   return <motion.div id="contact-menu" className="contact-popover" role="dialog" aria-labelledby="contact-menu-title"
+    inert={!present}
     initial={enabled ? { opacity: 0, y: -8, scale: .96 } : false}
     animate={{ opacity: 1, y: 0, scale: 1 }}
     exit={enabled ? { opacity: 0, y: -6, scale: .98 } : undefined}
@@ -96,10 +98,12 @@ export function ContactMenu({ enabled, onNavigate }: { enabled: boolean; onNavig
 }
 
 export function MobileContactSheet({ enabled, onClose }: { enabled: boolean; onClose: () => void }) {
+  const present = useIsPresent();
   const sheet = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!present) return;
     const frame = requestAnimationFrame(() => closeButton.current?.focus());
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); onClose(); return; }
@@ -112,10 +116,14 @@ export function MobileContactSheet({ enabled, onClose }: { enabled: boolean; onC
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     };
     window.addEventListener('keydown', onKey);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('keydown', onKey); };
-  }, [onClose]);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose, present]);
 
-  return createPortal(<motion.div className="contact-sheet-layer"
+  return createPortal(<motion.div className="contact-sheet-layer" inert={!present}
+    data-contact-motion={enabled ? 'on' : 'off'}
     initial={enabled ? { opacity: 0 } : false} animate={{ opacity: 1 }} exit={enabled ? { opacity: 0 } : undefined}
     transition={{ duration: enabled ? .24 : 0 }}>
     <div className="contact-sheet-backdrop" onPointerDown={onClose} aria-hidden="true" />

@@ -1,6 +1,6 @@
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAnimation } from '../animations/preferences';
 import { ContactButton, ContactMenu, MobileContactSheet } from '../contact/ContactMenu';
 import { ThemeToggle } from '../theme/ThemeToggle';
@@ -24,6 +24,7 @@ export function Navigation() {
   const contactButton = useRef<HTMLButtonElement>(null);
   const mobileContactButton = useRef<HTMLButtonElement>(null);
   const contactReturnFocus = useRef<HTMLElement | null>(null);
+  const restoreMobileFocus = useRef(false);
   const { enabled } = useAnimation();
   const mobileOverlayOpen = open || mobileContactOpen;
 
@@ -38,7 +39,28 @@ export function Navigation() {
   }, []);
 
   const closeMobileContact = useCallback(() => {
+    restoreMobileFocus.current = true;
     setMobileContactOpen(false);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!mobileContactOpen) {
+      if (restoreMobileFocus.current) {
+        restoreMobileFocus.current = false;
+        restoreContactFocus();
+      }
+      return;
+    }
+    // The modal is portaled to the body, so the application can be inert while it is open.
+    const root = document.getElementById('root');
+    if (!root) return;
+    const wasInert = root.inert;
+    root.inert = true;
+    return () => { root.inert = wasInert; };
+  }, [mobileContactOpen, restoreContactFocus]);
+
+  const closeDesktopContact = useCallback(() => {
+    setContactOpen(false);
     restoreContactFocus();
   }, [restoreContactFocus]);
 
@@ -106,21 +128,24 @@ export function Navigation() {
     const onResize = () => {
       if (innerWidth > 900) {
         setOpen(false);
-        if (mobileContactOpen) { setMobileContactOpen(false); requestAnimationFrame(() => contactButton.current?.focus({ preventScroll: true })); }
+        if (mobileContactOpen) {
+          contactReturnFocus.current = contactButton.current;
+          closeMobileContact();
+        }
       } else if (contactOpen) setContactOpen(false);
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [mobileContactOpen, contactOpen]);
+  }, [mobileContactOpen, contactOpen, closeMobileContact]);
 
   useEffect(() => {
     if (!contactOpen) return;
-    const frame = requestAnimationFrame(() => contactAnchor.current?.querySelector<HTMLAnchorElement>('.contact-popover a')?.focus());
+    const frame = requestAnimationFrame(() => contactAnchor.current?.querySelector<HTMLElement>('.contact-menu-item')?.focus({ preventScroll: true }));
     const onPointerDown = (event: PointerEvent) => {
       if (!contactAnchor.current?.contains(event.target as Node)) setContactOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); setContactOpen(false); restoreContactFocus(); }
+      if (event.key === 'Escape') { event.preventDefault(); closeDesktopContact(); }
     };
     const onFocus = (event: FocusEvent) => {
       if (!contactAnchor.current?.contains(event.target as Node)) setContactOpen(false);
@@ -137,7 +162,7 @@ export function Navigation() {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
     };
-  }, [contactOpen, restoreContactFocus]);
+  }, [contactOpen, closeDesktopContact]);
 
   const close = () => setOpen(false);
   return <header className={`site-header ${active === 'home' ? 'on-hero' : 'on-light'}${open ? ' is-open' : ''}`}>
@@ -149,14 +174,14 @@ export function Navigation() {
         </a>)}
       </nav>
       <div className="nav-actions">
+        <ThemeToggle buttonRef={themeButton} />
         <div ref={contactAnchor} className="desktop-contact">
           <ContactButton open={contactOpen || mobileContactOpen} onClick={() => {
             if (contactOpen) setContactOpen(false);
             else openContact(contactButton.current);
           }} buttonRef={contactButton} controls={mobileContactOpen ? 'mobile-contact-sheet' : 'contact-menu'} enabled={enabled} />
-          <AnimatePresence initial={false}>{contactOpen && <ContactMenu enabled={enabled} onNavigate={() => setContactOpen(false)} />}</AnimatePresence>
+          <AnimatePresence initial={false}>{contactOpen && <ContactMenu enabled={enabled} onNavigate={closeDesktopContact} />}</AnimatePresence>
         </div>
-        <ThemeToggle buttonRef={themeButton} />
         <button ref={menuButton} type="button" className="menu-button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((value) => !value)}>{open ? <X /> : <Menu />}</button>
       </div>
     </div>
