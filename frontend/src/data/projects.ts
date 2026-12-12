@@ -2,6 +2,25 @@ import type { Project } from '../types/portfolio';
 
 export const projects: readonly Project[] = [
   {
+    slug: 'websy-resume',
+    title: 'Websy Resume',
+    category: 'Full-Stack',
+    categoryLabel: 'Full-Stack Web Application · Career Tools',
+    status: 'Portfolio Project',
+    accent: '#70c98d',
+    summary: 'A modern resume builder and career management platform featuring real-time resume editing, customizable templates, PDF exports, cover letters, job application tracking and interview preparation.',
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'GSAP', 'Node.js', 'Express', 'PostgreSQL'],
+    image: { src: '/projects/websy-resume.webp', alt: 'Websy Resume homepage showing its resume builder and career workspace' },
+    liveUrl: 'https://websy-resume-client-or6n.vercel.app/',
+    overview: 'Websy Resume brings resume creation and the wider job search into one focused career workspace.',
+    problem: 'Creating a tailored resume, managing cover letters, tracking applications and preparing for interviews often requires several disconnected tools.',
+    solution: 'Combine real-time resume editing, flexible templates, PDF export and career-planning tools in one responsive application.',
+    role: 'Full-stack product development, interface engineering, motion design and responsive implementation.',
+    implemented: ['Real-time resume editing and customizable templates', 'PDF exports and cover-letter tools', 'Job application tracking and interview preparation'],
+    challenge: 'Keeping a live document editor responsive while coordinating several connected career workflows.',
+    takeaway: 'A focused workspace can make a complex job search feel clearer when every tool shares the same visual and data system.',
+  },
+  {
     slug: 'fixflow',
     title: 'FixFlow',
     category: 'Full-Stack',
@@ -29,6 +48,7 @@ export const projects: readonly Project[] = [
     summary: 'A private health-journaling application with assistive capture and structured records; it is non-diagnostic.',
     stack: ['React', 'Web App'],
     image: { src: '/projects/butta-health.webp', alt: 'Original screenshot of the Butta Health interface' },
+    liveUrl: 'https://butta-health.vercel.app/',
     overview: 'Butta Health is a health history web project. This case study focuses on the original interface for capturing and revisiting records.',
     problem: 'A long history can make it difficult to quickly find the context behind a previous entry.',
     solution: 'Give the entry flow a clear starting point and group past information into a browsable view.',

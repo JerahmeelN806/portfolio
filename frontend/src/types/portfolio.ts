@@ -10,6 +10,7 @@ export interface Project {
   slug: string;
   title: string;
   category: ProjectCategory;
+  categoryLabel?: string;
   status: ProjectStatus;
   accent: string;
   summary: string;

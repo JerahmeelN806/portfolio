@@ -1,104 +1,109 @@
-import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { gsap, ScrollTrigger } from '../../components/animations/platform';
+import { MaskReveal } from '../../components/animations/Reveal';
 import { useAnimation } from '../../components/animations/preferences';
-import { InteractiveCard } from '../../components/ui/Primitives';
 import type { Project } from '../../types/portfolio';
 import { ProjectVisual } from './ProjectVisual';
 
 export function ProjectTags({ tags }: { tags: readonly string[] }) {
-  return <ul className="tags" aria-label="Technologies">{tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>;
+  return <ul className="studio-tags" aria-label="Technologies">{tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>;
 }
 
-export function ProjectCard({ project, featured = false }: { project: Project; featured?: boolean }) {
-  const { enabled } = useAnimation();
-  return (
-    <motion.article layout={enabled} className={featured ? 'project-card project-card--featured' : 'project-card'}
-      initial={enabled ? { opacity: 0, y: 24 } : false} animate={{ opacity: 1, y: 0 }}
-      exit={enabled ? { opacity: 0, y: -12 } : undefined} transition={{ duration: enabled ? 0.52 : 0, ease: [0.22, 1, 0.36, 1] }}>
-      <InteractiveCard accent={project.accent} className="project-card-frame">
-        <Link to={`/projects/${project.slug}`} className="project-link">
-          <div className="project-image"><ProjectVisual project={project} priority={featured} /></div>
-          <div className="project-details">
-            <span className={`project-type${project.status === 'In Progress' ? ' project-type--progress' : ''}`}>
-              {project.status === 'In Progress' ? project.status : project.category}
-            </span>
-            <h2>{project.title}</h2>
-            <p>{project.summary}</p>
-            <ProjectTags tags={project.stack.slice(0, featured ? 4 : 2)} />
-          </div>
+export function ProjectLinks({ project }: { project: Project }) {
+  return <>
+    {project.liveUrl && <a className="studio-text-link" href={project.liveUrl} target="_blank" rel="noopener noreferrer">Live website <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>}
+    {project.repositoryUrl && <a className="studio-text-link" href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>}
+  </>;
+}
+
+export function ProjectGrid({ projects, staggered = false }: { projects: readonly Project[]; staggered?: boolean }) {
+  return <div className={'studio-project-grid' + (staggered ? ' studio-project-grid--staggered' : '')}>
+    {projects.map((project, index) => <MaskReveal key={project.slug} className="studio-project-item">
+      <article className="studio-project-card" aria-labelledby={'project-title-' + project.slug}>
+        <Link to={'/projects/' + project.slug} className="studio-project-cover" aria-label={'View ' + project.title + ' case study'}>
+          <ProjectVisual project={project} />
+          <span className="studio-project-arrow" aria-hidden="true"><ArrowUpRight size={21} /></span>
         </Link>
-      </InteractiveCard>
-    </motion.article>
-  );
+        <div className="studio-project-caption">
+          <p className="studio-project-index"><span>{String(index + 1).padStart(2, '0')}</span> / {project.categoryLabel ?? project.category}</p>
+          <h3 id={'project-title-' + project.slug}><Link to={'/projects/' + project.slug}>{project.title}</Link></h3>
+          <p className="studio-project-description">{project.summary}</p>
+          <ProjectTags tags={project.stack} />
+          <div className="studio-project-bottom">
+            <span className="studio-project-status">{project.status}</span>
+            <div className="studio-project-links"><ProjectLinks project={project} /></div>
+          </div>
+        </div>
+      </article>
+    </MaskReveal>)}
+  </div>;
 }
 
-const filters = ['All Projects', 'Full-Stack', 'Frontend', 'In Progress'] as const;
-type Filter = (typeof filters)[number];
+const filters = ['All projects', 'Full-Stack', 'Frontend', 'In Progress'] as const;
 
 export function ProjectGallery({ projects }: { projects: readonly Project[] }) {
-  const [active, setActive] = useState<Filter>('All Projects');
-  const { enabled } = useAnimation();
-  const visible = projects.filter((project) => active === 'All Projects' || project.category === active || project.status === active);
-  return (
-    <LayoutGroup id="project-gallery">
-      <div className="project-filters" role="group" aria-label="Filter projects">
-        {filters.map((filter) => <button type="button" key={filter} aria-pressed={filter === active} onClick={() => setActive(filter)}>
-          {filter === active && <motion.i layoutId={enabled ? 'active-project-filter' : undefined} transition={{ type: 'spring', damping: 27, stiffness: 380 }} />}
-          <span>{filter}</span>
-        </button>)}
-      </div>
-      <p className="sr-only" aria-live="polite">{visible.length} {visible.length === 1 ? 'project' : 'projects'} shown</p>
-      <div className="project-grid">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {visible.map((project) => <ProjectCard key={project.slug} project={project} featured={project.slug === 'fixflow'} />)}
-        </AnimatePresence>
-      </div>
-    </LayoutGroup>
-  );
+  const [active, setActive] = useState<(typeof filters)[number]>('All projects');
+  const visible = projects.filter((project) => active === 'All projects' || project.category === active || project.status === active);
+  return <>
+    <div className="studio-filters" role="group" aria-label="Filter projects">
+      {filters.map((filter) => <button type="button" key={filter} onClick={() => setActive(filter)} aria-pressed={filter === active}>{filter}</button>)}
+    </div>
+    <p className="sr-only" aria-live="polite">{visible.length} {visible.length === 1 ? 'project' : 'projects'} shown</p>
+    <ProjectGrid projects={visible} />
+  </>;
 }
 
-export function ProjectShowcase({ projects }: { projects: readonly Project[] }) {
-  const scope = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
+export function ProjectRail({ projects }: { projects: readonly Project[] }) {
+  const rail = useRef<HTMLUListElement>(null);
   const { enabled } = useAnimation();
+  const [position, setPosition] = useState({ progress: 0, atStart: true, atEnd: false });
 
-  useLayoutEffect(() => {
-    const node = scope.current;
-    const progressBar = bar.current;
-    if (!enabled || !node || !progressBar || projects.length === 0) return;
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px) and (min-height: 660px) and (pointer: fine)', () => {
-      const trigger = ScrollTrigger.create({
-        trigger: node, start: 'top top+=112', end: () => `+=${(projects.length - 1) * 490}`,
-        pin: true, onUpdate: (self) => {
-          setActive(Math.round(self.progress * (projects.length - 1)));
-          progressBar.style.transform = `scaleX(${self.progress})`;
-        },
+  useEffect(() => {
+    const node = rail.current;
+    if (!node) return;
+    const measure = () => {
+      const travel = Math.max(0, node.scrollWidth - node.clientWidth);
+      setPosition({
+        progress: travel ? node.scrollLeft / travel : 1,
+        atStart: node.scrollLeft <= 2,
+        atEnd: node.scrollLeft >= travel - 2,
       });
-      return () => { trigger.kill(); setActive(0); progressBar.style.removeProperty('transform'); };
-    });
-    return () => mm.revert();
-  }, [enabled, projects.length]);
+    };
+    const resize = new ResizeObserver(measure);
+    resize.observe(node);
+    node.addEventListener('scroll', measure, { passive: true });
+    measure();
+    return () => { resize.disconnect(); node.removeEventListener('scroll', measure); };
+  }, []);
 
-  const selected = projects[active];
-  if (!selected) return null;
-  return (
-    <div ref={scope} className="showcase" style={{ '--project-accent': selected.accent } as CSSProperties}>
-      <div className="showcase-interactive">
-        <div className="showcase-top"><span>Selected projects</span><span>{String(active + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span></div>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={selected.slug} initial={{ clipPath: 'inset(14% 0 0 0)', opacity: 0.55, y: 18 }} animate={{ clipPath: 'inset(0% 0 0 0)', opacity: 1, y: 0 }}
-            exit={{ clipPath: 'inset(0 0 9% 0)', opacity: 0.45, y: -12 }} transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}>
-            <ProjectCard project={selected} featured />
-          </motion.div>
-        </AnimatePresence>
-        <div className="showcase-progress" aria-hidden="true"><div ref={bar} /></div>
+  const step = (direction: number) => {
+    const node = rail.current;
+    const first = node?.firstElementChild;
+    if (!node || !first) return;
+    const gap = Number.parseFloat(getComputedStyle(node).columnGap) || 0;
+    node.scrollBy({ left: direction * (first.getBoundingClientRect().width + gap), behavior: enabled ? 'smooth' : 'instant' });
+  };
+  const screenshots = projects.filter((project) => project.image);
+
+  return <section id="showcase" className="studio-rail-section" aria-labelledby="showcase-title">
+    <div className="container-width">
+      <div className="studio-rail-header">
+        <h2 id="showcase-title" className="studio-index">Project showcase</h2>
+        <div className="studio-rail-controls">
+          <button type="button" aria-label="Previous project previews" aria-controls="project-rail" disabled={position.atStart} onClick={() => step(-1)}><ArrowLeft size={17} /></button>
+          <button type="button" aria-label="Next project previews" aria-controls="project-rail" disabled={position.atEnd} onClick={() => step(1)}><ArrowRight size={17} /></button>
+        </div>
       </div>
-      <div className="showcase-static project-grid">{projects.map((project) => <ProjectCard key={project.slug} project={project} featured={project.slug === 'fixflow'} />)}</div>
+      <ul ref={rail} id="project-rail" className="studio-rail" aria-label="Application screenshots">
+        {screenshots.map((project) => <li key={project.slug}>
+          <Link to={'/projects/' + project.slug} className="studio-rail-link">
+            <div className="studio-rail-image"><ProjectVisual project={project} /></div>
+            <span>{project.title}<ArrowUpRight size={16} aria-hidden="true" /></span>
+          </Link>
+        </li>)}
+      </ul>
+      <div className="studio-rail-progress" aria-hidden="true"><span style={{ width: (27 + Math.min(1, Math.max(0, position.progress)) * 73) + '%' }} /></div>
     </div>
-  );
+  </section>;
 }

@@ -1,22 +1,11 @@
-import { BriefcaseBusiness } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { PageHeading } from '../components/ui/Primitives';
+import { PageIntro } from '../components/layout/Editorial';
+import { projects } from '../data/projects';
 import { ProjectGallery } from '../features/projects/ProjectShowcase';
-import { portfolioService } from '../services/portfolio';
-import type { Project } from '../types/portfolio';
 
 export default function Projects() {
-  const [projects, setProjects] = useState<readonly Project[]>();
-  useEffect(() => {
-    let current = true;
-    void portfolioService.listProjects().then((items) => { if (current) setProjects(items); });
-    return () => { current = false; };
-  }, []);
-  return (
-    <section className="container-width page-section projects-page">
-      <PageHeading label="Selected work" icon={BriefcaseBusiness} lines={['A collection of', 'working ideas.']} accent={1}
-        description="From product concepts to responsive interfaces, each project captures a different problem and approach." />
-      {projects ? <ProjectGallery projects={projects} /> : <p role="status">Loading projects…</p>}
-    </section>
-  );
+  return <section className="container-width studio-page" aria-label="All projects">
+    <PageIntro label="WEB DEVELOPMENT / PROJECT INDEX" lines={['All projects.']}
+      description="Browse working applications and interface explorations, with the approach and status of each project." />
+    <ProjectGallery projects={projects} />
+  </section>;
 }

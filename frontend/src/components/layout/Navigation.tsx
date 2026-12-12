@@ -1,19 +1,24 @@
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { contactDetails, publicEmail } from '../../data/contact';
 import { useAnimation } from '../animations/preferences';
 import { ContactButton, ContactMenu, MobileContactSheet } from '../contact/ContactMenu';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { WebsyMark } from '../ui/Primitives';
 
-export const sections = [
-  { id: 'home', label: 'Home' }, { id: 'projects', label: 'Projects' },
-  { id: 'services', label: 'Services' }, { id: 'about', label: 'About' },
-  { id: 'notes', label: 'Notes' }, { id: 'contact', label: 'Contact' },
+const sections = [
+  { id: 'work', label: 'Work', to: '/projects' },
+  { id: 'services', label: 'Services', to: '/#services' },
+  { id: 'packages', label: 'Packages', to: '/packages' },
+  { id: 'about', label: 'About', to: '/about' },
 ] as const;
+const MobileLink = motion.create(Link);
 
 export function Navigation() {
-  const [active, setActive] = useState('home');
+  const { pathname, hash } = useLocation();
+  const active = pathname.startsWith('/projects') ? 'work' : pathname === '/' ? hash.slice(1) : pathname.slice(1);
   const [open, setOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const [mobileContactOpen, setMobileContactOpen] = useState(false);
@@ -81,33 +86,6 @@ export function Navigation() {
   }, [mobileOverlayOpen]);
 
   useEffect(() => {
-    let sectionObserver: IntersectionObserver | undefined;
-    let frame = 0;
-    let currentId = 'home';
-    let onScroll = () => {};
-    const setup = () => {
-      const nodes = sections.map(({ id }) => document.getElementById(id));
-      if (nodes.some((node) => !node)) return false;
-      const update = () => {
-        const current = [...nodes].reverse().find((node) => node && node.getBoundingClientRect().top <= 180);
-        const next = current?.id ?? 'home';
-        if (next !== currentId) { currentId = next; setActive(next); }
-      };
-      onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
-      sectionObserver = new IntersectionObserver(update, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
-      nodes.forEach((node) => sectionObserver?.observe(node!));
-      window.addEventListener('scroll', onScroll, { passive: true });
-      update();
-      return true;
-    };
-    const cleanup = () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll); sectionObserver?.disconnect(); };
-    if (setup()) return cleanup;
-    const ready = new MutationObserver(() => { if (setup()) ready.disconnect(); });
-    ready.observe(document.getElementById('main') ?? document.body, { childList: true, subtree: true });
-    return () => { ready.disconnect(); cleanup(); };
-  }, []);
-
-  useEffect(() => {
     if (!open) return;
     const frame = mobileContactOpen ? 0 : requestAnimationFrame(() => {
       if (!menu.current?.contains(document.activeElement)) menu.current?.querySelector('a')?.focus();
@@ -165,13 +143,13 @@ export function Navigation() {
   }, [contactOpen, closeDesktopContact]);
 
   const close = () => setOpen(false);
-  return <header className={`site-header ${active === 'home' ? 'on-hero' : 'on-light'}${open ? ' is-open' : ''}`}>
+  return <header className={`site-header on-light${open ? ' is-open' : ''}`}>
     <div className="site-header-inner container-width">
-      <a className="brand" href="#home" aria-label="Websy home" onClick={close}><WebsyMark /><span>Websy<span className="brand-period">.</span></span></a>
+      <Link className="brand" to="/" aria-label="Websy home" onClick={close}><WebsyMark /><span>Websy<span className="brand-period">.</span></span></Link>
       <nav className="desktop-nav" aria-label="Main navigation">
-        {sections.map(({ id, label }) => <a key={id} href={`#${id}`} className="nav-link" aria-current={active === id ? 'location' : undefined}>
+        {sections.map(({ id, label, to }) => <Link key={id} to={to} className="nav-link" aria-current={active === id ? (id === 'services' ? 'location' : 'page') : undefined}>
           {label}{active === id && <motion.span className="nav-indicator" layoutId={enabled ? 'active-section' : undefined} transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}
-        </a>)}
+        </Link>)}
       </nav>
       <div className="nav-actions">
         <ThemeToggle buttonRef={themeButton} />
@@ -186,9 +164,13 @@ export function Navigation() {
       </div>
     </div>
     <AnimatePresence>{open && <motion.div ref={menu} id="mobile-menu" className="mobile-menu" initial={enabled ? { opacity: 0, y: -12 } : false} animate={{ opacity: 1, y: 0 }} exit={enabled ? { opacity: 0, y: -12 } : undefined} transition={{ duration: enabled ? .25 : 0 }}>
-      <nav aria-label="Mobile navigation">{sections.map(({ id, label }, index) => <motion.a key={id} href={`#${id}`} onClick={close} aria-current={active === id ? 'location' : undefined} initial={enabled ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: enabled ? index * .035 : 0 }}>{label}</motion.a>)}
+      <nav aria-label="Mobile navigation">{sections.map(({ id, label, to }, index) => <MobileLink key={id} to={to} onClick={close} aria-current={active === id ? (id === 'services' ? 'location' : 'page') : undefined} initial={enabled ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ delay: enabled ? index * .035 : 0 }}>{label}<ArrowUpRight size={21} aria-hidden="true" /></MobileLink>)}
         <ContactButton open={mobileContactOpen} onClick={() => openContact(mobileContactButton.current)} buttonRef={mobileContactButton} mobile controls="mobile-contact-sheet" enabled={enabled} />
       </nav>
+      <div className="studio-mobile-nav-links">
+        <a href={contactDetails.cv} target="_blank" rel="noopener noreferrer">View my CV <ArrowUpRight size={15} aria-hidden="true" /></a>
+        {publicEmail && <a href={publicEmail.href}>Email <ArrowUpRight size={15} aria-hidden="true" /></a>}
+      </div>
     </motion.div>}</AnimatePresence>
     <AnimatePresence initial={false}>{mobileContactOpen && <MobileContactSheet enabled={enabled} onClose={closeMobileContact} />}</AnimatePresence>
   </header>;

@@ -19,8 +19,11 @@ const draftSchema = z.object({
 });
 type Draft = z.infer<typeof draftSchema>;
 
-export function ContactForm() {
-  const { register, handleSubmit, formState: { errors }, watch } = useForm<Draft>({ resolver: zodResolver(draftSchema) });
+export function ContactForm({ projectType = '', subject = '' }: { projectType?: string; subject?: string } = {}) {
+  const { register, handleSubmit, formState: { errors }, watch } = useForm<Draft>({
+    resolver: zodResolver(draftSchema),
+    defaultValues: { projectType, subject },
+  });
   const { enabled } = useAnimation();
   const [opened, setOpened] = useState(false);
   const values = watch();
@@ -47,7 +50,7 @@ export function ContactForm() {
       {input('name', 'Full Name', 'Your name', 'name')}
       {input('email', 'Email Address', 'you@example.com', 'email')}
       <label htmlFor="projectType"><span>Project Type <sup aria-hidden="true">*</sup></span>
-        <span className="select-wrap"><select id="projectType" defaultValue="" required
+        <span className="select-wrap"><select id="projectType" required
           aria-invalid={!!errors.projectType} aria-describedby={errors.projectType ? 'projectType-error' : undefined} {...register('projectType')}>
           <option value="" disabled>Select a project type</option>
           {projectTypes.map((type) => <option key={type}>{type}</option>)}

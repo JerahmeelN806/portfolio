@@ -1,15 +1,20 @@
 import { ArrowUpRight, Mail } from 'lucide-react';
-import { useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { gsap } from '../../components/animations/platform';
 import { useAnimation } from '../../components/animations/preferences';
 import { Footer } from '../../components/layout/Footer';
 import { MagneticButton } from '../../components/ui/Primitives';
 import { contactDetails, publicEmail, requestContactMenu } from '../../data/contact';
-import { ContactForm } from './ContactForm';
+import { packages } from '../../data/studio';
+const ContactForm = lazy(() => import('./ContactForm').then(({ ContactForm }) => ({ default: ContactForm })));
 
 export function ContactSection() {
   const stage = useRef<HTMLDivElement>(null);
   const { enabled } = useAnimation();
+  const [params] = useSearchParams();
+  const quote = packages.find((item) => item.id === params.get('quote'));
+  const [briefOpened, setBriefOpened] = useState(false);
 
   useLayoutEffect(() => {
     if (!enabled || !stage.current) return;
@@ -38,7 +43,7 @@ export function ContactSection() {
         </h2>
         <div className="contact-stage-bottom">
           <div className="contact-stage-copy contact-stage-reveal">
-            <p>From an idea to a fully functional digital product. I&apos;m open to discussing projects, collaborations and development opportunities.</p>
+            <p>Have an idea for a website, web application or digital product? Let&apos;s discuss how we can bring it to life.</p>
             {publicEmail && <a className="contact-email-link" href={publicEmail.href}><Mail size={17} aria-hidden="true" /> Email me <ArrowUpRight size={16} aria-hidden="true" /></a>}
           </div>
           <div className="contact-stage-actions contact-stage-reveal">
@@ -47,9 +52,14 @@ export function ContactSection() {
           </div>
         </div>
       </div>
-      {publicEmail && <details className="container-width contact-brief">
-        <summary><span>Have the details ready?</span><strong>Write a project brief <ArrowUpRight size={18} aria-hidden="true" /></strong></summary>
-        <div className="contact-brief-body"><p>Your message opens as an email draft, ready for you to review and send.</p><ContactForm /></div>
+      {publicEmail && <details id="project-brief" className="container-width contact-brief" open={quote ? true : undefined}
+        onToggle={(event) => { if (event.currentTarget.open) setBriefOpened(true); }}>
+        <summary><span>{quote ? quote.title : 'Have the details ready?'}</span><strong>{quote ? 'Request a quote' : 'Write a project brief'} <ArrowUpRight size={18} aria-hidden="true" /></strong></summary>
+        <div className="contact-brief-body"><p>Your message opens as an email draft, ready for you to review and send.</p>
+          {(quote || briefOpened) && <Suspense fallback={<p role="status">Loading project brief…</p>}>
+            <ContactForm key={quote?.id ?? 'brief'} projectType={quote?.type} subject={quote ? 'Quote request: ' + quote.title : undefined} />
+          </Suspense>}
+        </div>
       </details>}
       <Footer />
     </div>

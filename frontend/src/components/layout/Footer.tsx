@@ -1,6 +1,7 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { gsap } from '../animations/platform';
 import { useAnimation } from '../animations/preferences';
 import { ContactPlatformIcon } from '../contact/ContactMenu';
@@ -36,6 +37,7 @@ export function Footer() {
   const footer = useRef<HTMLElement>(null);
   const { enabled, paused, toggle } = useAnimation();
   const socialLinks = contactChannels.filter((channel) => channel.id !== 'email');
+  const { pathname } = useLocation();
 
   useLayoutEffect(() => {
     if (!enabled || !footer.current) return;
@@ -51,7 +53,7 @@ export function Footer() {
 
   const backToTop = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    if (location.hash !== '#home') history.pushState(null, '', '#home');
+    if (pathname === '/' && location.hash !== '#home') history.pushState(history.state, '', '#home');
     window.scrollTo({ top: 0, behavior: enabled ? 'smooth' : 'instant' });
     document.querySelector<HTMLElement>('.site-header .brand')?.focus({ preventScroll: true });
   };
@@ -60,12 +62,12 @@ export function Footer() {
     <div className="container-width footer-bottom">
       <div className="footer-topline">
         <div className="footer-identity" data-footer-reveal>
-          <a className="footer-logo" href="#home" aria-label="Websy home"><WebsyMark /><span>Websy<span>.</span></span></a>
+          <Link className="footer-logo" to="/" aria-label="Websy home"><WebsyMark /><span>Websy<span>.</span></span></Link>
           <span className="footer-name">{profile.name}</span>
         </div>
         <nav className="footer-bottom-nav" aria-label="Footer navigation">
-          <a href="#projects" className="footer-text-link" data-footer-reveal>Work</a>
-          <a href="#about" className="footer-text-link" data-footer-reveal>About me</a>
+          <Link to="/projects" className="footer-text-link" data-footer-reveal>All projects</Link>
+          <Link to="/about" className="footer-text-link" data-footer-reveal>About me</Link>
           <a href={contactDetails.cv} target="_blank" rel="noopener noreferrer" className="footer-text-link" data-footer-reveal>View my CV <ArrowUpRight size={14} aria-hidden="true" /></a>
         </nav>
         <div className="footer-socials" aria-label="Social links" role="group">
@@ -76,7 +78,7 @@ export function Footer() {
       <div className="footer-end">
         <span data-footer-reveal>© {new Date().getFullYear()} Websy</span>
         <button type="button" className="footer-motion" onClick={toggle} aria-pressed={paused} data-footer-reveal>{paused ? 'Resume motion' : 'Pause motion'}</button>
-        <a href="#home" className="footer-back-top" onClick={backToTop} data-footer-reveal>Back to top <span><ArrowUp size={17} aria-hidden="true" /></span></a>
+        <a href={pathname === '/' ? '#home' : '#main'} className="footer-back-top" onClick={backToTop} data-footer-reveal>Back to top <span><ArrowUp size={17} aria-hidden="true" /></span></a>
       </div>
     </div>
   </footer>;

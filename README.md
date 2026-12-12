@@ -15,11 +15,11 @@ pnpm build
 pnpm test:e2e
 ```
 
-The end-to-end suite runs against the production build in Google Chrome. For Vercel, set the project root to `frontend` and use the Vite preset. The public portfolio is one page at `/`; navigation uses section hashes, and legacy page URLs redirect to `/`.
+The end-to-end suite runs against the production build in Google Chrome. For Vercel, set the project root to `frontend` and use the Vite preset. The home page uses section links alongside dedicated routes for the project index, individual case studies, development packages, and About.
 
-Project content lives in `src/data/` and is exposed through typed interfaces in `src/services/`. The contact form validates locally and opens an email draft. Connect a real contact service before enabling direct submissions.
+Project and package content lives in `frontend/src/data/`. Public contact methods are managed in `frontend/src/data/contact.ts`. The contact form validates locally and opens an email draft. Package quote links prefill the subject and project type.
 
-FixFlow uses a screenshot of its live public site; Afield uses a labeled illustrative mockup. The remaining project images are from the original portfolio. Add verified project repository/live URLs to `frontend/src/data/projects.ts` when available; the detail overlay will show those links automatically.
+FixFlow uses a screenshot of its live public site, Websy Resume uses the supplied original WebP, and Afield uses a labeled concept mockup. Add verified repository and live URLs to `frontend/src/data/projects.ts` when available. The project grid and case studies show those links automatically.
 
 The hero uses Jerahmeel's background-removed photograph at `frontend/src/assets/portrait.webp`. The CV is a one-page summary drawn from the supplied brief, and its editable source is `frontend/docs/cv.html`.
 

@@ -3,11 +3,11 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
-const sectionIds = ['home', 'projects', 'services', 'about', 'milestones', 'philosophy', 'notes', 'technology', 'contact'];
+const sectionIds = ['home', 'showcase', 'projects', 'services', 'milestones', 'notes', 'technology', 'contact'];
 
 async function ready(page: Page) {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Engineering Digital Experiences.' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Jerahmeel Njoku' })).toBeVisible();
 }
 
 test('renders one continuous portfolio with real project assets and no page errors', async ({ page }) => {
@@ -17,8 +17,14 @@ test('renders one continuous portfolio with real project assets and no page erro
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page);
   for (const id of sectionIds) await expect(page.locator(`section#${id}`)).toHaveCount(1);
-  await expect(page.locator('.project-entry')).toHaveCount(5);
-  for (const image of await page.locator('.project-preview img').all()) {
+  await expect(page.locator('.studio-project-card')).toHaveCount(6);
+  const websy = page.locator('.studio-project-card').filter({ hasText: 'Websy Resume' });
+  await expect(websy.getByRole('link', { name: /Live website/ })).toHaveAttribute('href', 'https://websy-resume-client-or6n.vercel.app/');
+  await expect(websy.getByRole('link', { name: /Live website/ })).toHaveAttribute('target', '_blank');
+  const butta = page.locator('.studio-project-card').filter({ hasText: 'Butta Health' });
+  await expect(butta.getByRole('link', { name: /Live website/ })).toHaveAttribute('href', 'https://butta-health.vercel.app/');
+  await expect(butta.locator('img')).toHaveAttribute('src', '/projects/butta-health.webp');
+  for (const image of await page.locator('.studio-project-cover img').all()) {
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
   }
@@ -29,34 +35,36 @@ test('renders one continuous portfolio with real project assets and no page erro
 test('uses section anchors, direct hashes and browser history', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#notes');
-  await expect(page.getByRole('heading', { name: 'From My Desk: Engineering Notes.' })).toBeVisible();
+  await expect(page.getByText('Engineering notes', { exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => Math.abs(document.getElementById('notes')!.getBoundingClientRect().top))).toBeLessThan(100);
   if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
   const nav = page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
-  await nav.getByRole('link', { name: 'Contact' }).click();
-  await expect(page).toHaveURL(/#contact$/);
+  await nav.getByRole('link', { name: 'Services' }).click();
+  await expect(page).toHaveURL(/#services$/);
   await page.goBack();
   await expect(page).toHaveURL(/#notes$/);
 });
 
-test('opens an accessible project overlay and restores focus and scroll', async ({ page }) => {
+test('opens a project case study, enlarges the original asset and links to the next project', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page);
-  const opener = page.getByRole('button', { name: 'View FixFlow project details' });
-  await opener.scrollIntoViewIfNeeded();
-  const before = await page.evaluate(() => scrollY);
+  await page.getByRole('link', { name: 'View FixFlow case study' }).click();
+  await expect(page).toHaveURL(/\/projects\/fixflow$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'FixFlow.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Live website/ })).toHaveAttribute('href', 'https://fixflow-lemon-nu.vercel.app/');
+  await expect(page.getByRole('heading', { name: 'Planned features' })).toBeVisible();
+  const opener = page.getByRole('button', { name: 'View full image' });
   await opener.click();
-  const dialog = page.getByRole('dialog', { name: 'FixFlow.' });
+  const dialog = page.getByRole('dialog', { name: 'FixFlow screenshot' });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('img')).toHaveAttribute('src', '/projects/fixflow.webp');
-  await expect(dialog.getByRole('link', { name: 'Live website' })).toHaveAttribute('href', 'https://fixflow-lemon-nu.vercel.app/');
-  await expect(dialog.getByText('Technical challenge')).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('position', 'fixed');
-  await expect(dialog.getByRole('button', { name: 'Close project details' })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: 'Close image' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThanOrEqual(before - 2);
+  await page.getByRole('link', { name: /Next project/ }).click();
+  await expect(page).toHaveURL(/\/projects\/butta-health$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Butta Health.' })).toBeVisible();
 });
 
 test('validates the email draft without claiming delivery', async ({ page }) => {
@@ -82,7 +90,7 @@ test('supports reduced motion and mobile menu controls', async ({ page, isMobile
   await expect(page.locator('[data-motion]')).toHaveAttribute('data-motion', 'off');
   await expect(page.locator('canvas')).toHaveCount(0);
   const cvLinks = page.getByRole('link', { name: 'Download CV' });
-  await expect(cvLinks).toHaveCount(2);
+  await expect(cvLinks).toHaveCount(1);
   for (const link of await cvLinks.all()) {
     await expect(link).toHaveAttribute('href', '/cv/Jerahmeel_Njoku_CV.pdf');
     await expect(link).toHaveAttribute('download', '');
@@ -102,7 +110,7 @@ test('supports reduced motion and mobile menu controls', async ({ page, isMobile
     const button = page.getByRole('button', { name: 'Open menu' });
     await button.click();
     const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
-    await expect(menu.getByRole('link', { name: 'Home' })).toBeFocused();
+    await expect(menu.getByRole('link', { name: 'Work' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(button).toBeFocused();
     await button.click();
@@ -211,37 +219,59 @@ test('keeps the redesigned contact and footer usable across design widths', asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/JerahmeelN806');
-  await footer.getByRole('link', { name: 'Work', exact: true }).click();
-  await expect(page).toHaveURL(/#projects$/);
+  await footer.getByRole('link', { name: 'All projects', exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
   await footer.getByRole('link', { name: 'About me' }).click();
-  await expect(page).toHaveURL(/#about$/);
+  await expect(page).toHaveURL(/\/about$/);
   const allSocials = page.getByRole('button', { name: 'All socials' });
   await allSocials.click();
   await expect(page.getByRole('dialog', { name: 'How would you like to talk?' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(allSocials).toBeFocused();
   await page.getByRole('link', { name: 'Back to top' }).click();
-  await expect(page).toHaveURL(/#home$/);
+  await expect(page).toHaveURL(/\/about$/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
 });
 
-test('redirects legacy public routes into the single page', async ({ page }) => {
-  await page.goto('/about');
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Engineering Digital Experiences.');
+test('links to work, packages, about and the selected quote brief', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await ready(page);
+  const nav = page.getByRole('navigation', { name: isMobile ? 'Mobile navigation' : 'Main navigation' });
+  const visit = async (label: string) => {
+    if (isMobile) await page.getByRole('button', { name: 'Open menu' }).click();
+    await nav.getByRole('link', { name: label, exact: true }).click();
+  };
+  await visit('Work');
+  await expect(page.getByRole('heading', { level: 1, name: 'All projects.' })).toBeVisible();
+  await page.getByRole('button', { name: 'In Progress' }).click();
+  await expect(page.locator('.studio-project-card')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'FixFlow' })).toBeVisible();
+  await visit('Packages');
+  await expect(page.getByRole('heading', { level: 1, name: 'Development packages.' })).toBeVisible();
+  const quote = page.locator('.studio-package').filter({ hasText: 'Full-stack web application development' });
+  await quote.getByRole('link', { name: 'Request a quote' }).click();
+  await expect(page).toHaveURL(/\/packages\?quote=full-stack#project-brief$/);
+  await expect(page.getByLabel('Subject')).toHaveValue('Quote request: Full-stack web application development');
+  await expect(page.getByLabel('Project Type')).toHaveValue('Web application');
+  await visit('About');
+  await expect(page.getByRole('heading', { level: 1, name: 'Hi, I’m Jerahmeel.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Download CV' })).toHaveAttribute('download', '');
+  await page.goto('/contact');
+  await expect(page).toHaveURL(/#contact$/);
 });
 
-test('keeps the animated experience usable during fast scrolling', async ({ page, isMobile }) => {
+test('keeps the animated experience usable during fast scrolling', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await ready(page);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await expect(page.locator('#contact')).toBeInViewport();
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('#philosophy').scrollIntoViewIfNeeded();
-  await expect(page.getByRole('heading', { name: 'How I Approach Development.' })).toBeVisible();
-  if (!isMobile) await page.locator('.philosophy-art').screenshot({ path: 'test-results/philosophy-desktop.png' });
+  await page.getByRole('button', { name: 'Next project previews' }).click();
+  await expect.poll(() => page.locator('.studio-rail').evaluate((el) => el.scrollLeft)).toBeGreaterThan(30);
+  await page.locator('#services').scrollIntoViewIfNeeded();
+  await page.getByText('Backend Development', { exact: true }).click();
+  await expect(page.getByText(/REST APIs, authentication systems/)).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -264,7 +294,7 @@ test('switches themes while scrolled and restores the saved theme', async ({ pag
     await page.screenshot({ path: 'test-results/theme-dark-desktop.png' });
     await page.locator('#technology').scrollIntoViewIfNeeded();
     await page.locator('#technology').screenshot({ path: 'test-results/theme-dark-marquee-desktop.png' });
-    await page.locator('.project-entry').first().screenshot({ path: 'test-results/theme-dark-project-desktop.png' });
+    await page.locator('.studio-project-card').first().screenshot({ path: 'test-results/theme-dark-project-desktop.png' });
     await page.locator('.contact-stage').screenshot({ path: 'test-results/theme-dark-contact-desktop.png' });
   } else {
     await page.screenshot({ path: 'test-results/theme-dark-mobile.png' });
@@ -340,7 +370,7 @@ test('keeps theme switching available without View Transitions and with reduced 
 test('shows the real transparent portrait in the hero in both themes', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await ready(page);
-  const portrait = page.locator('.hero-portrait img');
+  const portrait = page.locator('.studio-portrait-image');
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveAttribute('fetchpriority', 'high');
   await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth === 950)).toBe(true);
@@ -365,10 +395,10 @@ test('shows the real transparent portrait in the hero in both themes', async ({ 
 test('keeps the portrait composition at phone and tablet widths', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The desktop browser checks intermediate responsive widths.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height] of [[320, 730], [375, 812], [390, 844], [414, 896], [430, 932], [768, 844]]) {
+  for (const [width, height] of [[320, 730], [375, 812], [390, 844], [430, 932], [768, 844], [1024, 768], [1440, 900], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await ready(page);
-    const portrait = page.locator('.hero-portrait img');
+    const portrait = page.locator('.studio-portrait-image');
     await expect(portrait).toBeVisible();
     await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);

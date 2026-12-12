@@ -15,7 +15,7 @@ const skills: readonly Skill[] = [
   { name: 'HTML5', icon: siHtml5 }, { name: 'CSS3', icon: siCss },
   { name: 'JavaScript', icon: siJavascript }, { name: 'TypeScript', icon: siTypescript },
   { name: 'React', icon: siReact }, { name: 'Tailwind CSS', icon: siTailwindcss },
-  { name: 'GSAP', icon: siGsap }, { name: 'Framer Motion', icon: siFramer },
+  { name: 'GSAP', icon: siGsap }, { name: 'Motion for React', icon: siFramer },
   { name: 'Node.js', icon: siNodedotjs }, { name: 'Express.js', icon: siExpress, darkColor: '#F5F5F5' },
   { name: 'PostgreSQL', icon: siPostgresql }, { name: 'Prisma', icon: siPrisma, darkColor: '#B7C9DB' },
   { name: 'REST APIs', icon: 'api' }, { name: 'Python', icon: siPython },

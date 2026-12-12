@@ -5,6 +5,7 @@ import { contactDetails } from './contact';
 export const profile = {
   name: 'Jerahmeel Njoku',
   role: 'Full-Stack Developer',
+  introduction: 'I design and develop modern web applications, combining intuitive frontend experiences with reliable backend systems. I enjoy turning real-world problems into functional digital products.',
   ...contactDetails,
 } as const;
 
@@ -33,7 +34,7 @@ export const technologyGroups: {
       { name: 'React', color: '#26d8fa', icon: Atom },
       { name: 'Tailwind CSS', color: '#29e0ed', icon: Wind },
       { name: 'GSAP', color: '#b5fa54', icon: Zap },
-      { name: 'Framer Motion', color: '#f0f0f0', icon: Zap },
+      { name: 'Motion for React', color: '#f0f0f0', icon: Zap },
     ],
   },
   {

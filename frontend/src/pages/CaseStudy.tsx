@@ -1,77 +1,70 @@
-import { BookOpen, Expand, X } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { NotFound } from './NotFound';
+import { ArrowLeft, ArrowUpRight, Expand, X } from 'lucide-react';
+import { useRef } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { MaskReveal, StaggerReveal } from '../components/animations/Reveal';
-import { useAnimation } from '../components/animations/preferences';
-import { Eyebrow, MagneticButton } from '../components/ui/Primitives';
+import { IndexLabel } from '../components/layout/Editorial';
 import { projects } from '../data/projects';
-import { ProjectTags } from '../features/projects/ProjectShowcase';
+import { ProjectLinks, ProjectTags } from '../features/projects/ProjectShowcase';
 import { ProjectVisual } from '../features/projects/ProjectVisual';
-import { portfolioService } from '../services/portfolio';
 import type { Project } from '../types/portfolio';
+import { NotFound } from './NotFound';
 
-function StudyContent({ project }: { project: Project }) {
-  const imageDialog = useRef<HTMLDialogElement>(null);
-  const openButton = useRef<HTMLButtonElement>(null);
-  const { enabled } = useAnimation();
-  const next = projects[(projects.findIndex(({ slug }) => slug === project.slug) + 1) % projects.length];
-  useEffect(() => {
-    document.title = `Websy — ${project.title}`;
-  }, [project.title]);
+function ProjectCover({ project }: { project: Project }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
 
-  return (
-    <article className="container-width page-section case-study">
-      <MagneticButton to="/projects">All projects</MagneticButton>
-      <header className="case-heading">
-        <div><Eyebrow icon={BookOpen}>{project.status}</Eyebrow><h1>{project.title}<span>.</span></h1><p>{project.summary}</p></div>
-        <ProjectTags tags={project.stack} />
-      </header>
-      <MaskReveal>
-        <figure className="case-figure">
-          <div className="case-visual"><ProjectVisual project={project} priority /></div>
-          <figcaption><span>{project.image ? 'Original project screenshot' : 'Interface concept'}</span>
-            <button ref={openButton} className="button button--secondary" onClick={() => imageDialog.current?.showModal()}>
-              <Expand size={15} /> View full image
-            </button>
-          </figcaption>
-        </figure>
-      </MaskReveal>
-      <dialog ref={imageDialog} className="image-dialog" aria-labelledby="image-dialog-title"
-        onClose={() => openButton.current?.focus()} onClick={(event) => { if (event.target === event.currentTarget) imageDialog.current?.close(); }}>
-        <motion.div initial={enabled ? { scale: 0.98 } : false} animate={{ scale: 1 }} className="image-dialog-content">
-          <header><h2 id="image-dialog-title">{project.title} {project.image ? 'screenshot' : 'concept'}</h2>
-            <button type="button" className="button button--icon" aria-label="Close image" onClick={() => imageDialog.current?.close()}><X size={20} /></button>
-          </header>
-          <ProjectVisual project={project} />
-        </motion.div>
-      </dialog>
-      <StaggerReveal className="case-grid">
-        <section className="case-block"><h2>Overview</h2><p>{project.overview}</p></section>
-        <section className="case-block"><h2>My role</h2><p>{project.role}</p></section>
-        <section className="case-block"><h2>The problem</h2><p>{project.problem}</p></section>
-        <section className="case-block"><h2>The approach</h2><p>{project.solution}</p></section>
-        <section className="case-block"><h2>{project.image ? 'What’s shown' : 'What exists today'}</h2><ul>{project.implemented.map((feature) => <li key={feature}>{feature}</li>)}</ul></section>
-        {project.planned && <section className="case-block"><h2>Planned features</h2><ul>{project.planned.map((feature) => <li key={feature}>{feature}</li>)}</ul></section>}
-        <section className="case-block"><h2>Technical challenge</h2><p>{project.challenge}</p></section>
-        <section className="case-block"><h2>Lesson learned</h2><p>{project.takeaway}</p></section>
-      </StaggerReveal>
-      <div className="case-next"><div><small>Next project</small><h2>{next.title}</h2></div>
-        <MagneticButton variant="primary" to={`/projects/${next.slug}`}>View case study</MagneticButton>
+  return <>
+    <MaskReveal>
+      <figure className="studio-case-figure">
+        <div className="studio-case-image"><ProjectVisual project={project} priority /></div>
+        <figcaption>
+          <span>{project.image ? 'Original project screenshot' : 'Interface concept'}</span>
+          <button ref={opener} type="button" className="studio-text-link" onClick={() => dialog.current?.showModal()}><Expand size={16} aria-hidden="true" /> View full image</button>
+        </figcaption>
+      </figure>
+    </MaskReveal>
+    <dialog ref={dialog} className="studio-image-dialog" aria-labelledby="image-dialog-title"
+      onClose={() => opener.current?.focus()} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <div>
+        <header><h2 id="image-dialog-title">{project.title} {project.image ? 'screenshot' : 'concept'}</h2>
+          <button type="button" aria-label="Close image" onClick={() => dialog.current?.close()}><X size={22} /></button>
+        </header>
+        <ProjectVisual project={project} />
       </div>
-    </article>
-  );
+    </dialog>
+  </>;
 }
 
 export default function CaseStudy() {
   const { slug } = useParams();
-  const [result, setResult] = useState<{ slug: string | undefined; project: Project | undefined }>();
-  useEffect(() => {
-    let current = true;
-    void portfolioService.getProject(slug ?? '').then((project) => { if (current) setResult({ slug, project }); });
-    return () => { current = false; };
-  }, [slug]);
-  if (!result || result.slug !== slug) return <div role="status" className="route-loading container-width">Loading case study…</div>;
-  return result.project ? <StudyContent project={result.project} /> : <NotFound project />;
+  const position = projects.findIndex((project) => project.slug === slug);
+  if (position < 0) return <NotFound project />;
+  const project = projects[position];
+  const next = projects[(position + 1) % projects.length];
+
+  return <article className="container-width studio-page studio-case" key={project.slug}>
+    <Link className="studio-text-link studio-case-back" to="/projects"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
+    <header className="studio-case-heading">
+      <IndexLabel>{project.categoryLabel ?? project.category} / {project.status}</IndexLabel>
+      <h1>{project.title}<span className="studio-accent">.</span></h1>
+      <p className="studio-lead">{project.summary}</p>
+      <div className="studio-case-meta"><ProjectTags tags={project.stack} /><div className="studio-project-links"><ProjectLinks project={project} /></div></div>
+    </header>
+    <ProjectCover project={project} />
+    <StaggerReveal className="studio-case-grid">
+      <section><h2>Overview</h2><p>{project.overview}</p></section>
+      <section><h2>The problem</h2><p>{project.problem}</p></section>
+      <section><h2>The approach</h2><p>{project.solution}</p></section>
+      <section>
+        <h2>{project.status === 'Design Exploration' ? 'What exists today' : 'Main features'}</h2>
+        <ul>{project.implemented.map((item) => <li key={item}>{item}</li>)}</ul>
+      </section>
+      {project.planned && <section><h2>Planned features</h2><ul>{project.planned.map((item) => <li key={item}>{item}</li>)}</ul></section>}
+      <section><h2>Development process</h2><p>{project.role}</p><p>{project.challenge}</p></section>
+      <section><h2>What I learned</h2><p>{project.takeaway}</p></section>
+    </StaggerReveal>
+    <Link className="studio-case-next" to={'/projects/' + next.slug}>
+      <div><IndexLabel>Next project</IndexLabel><span>{next.title}</span></div><ArrowUpRight size={34} aria-hidden="true" />
+    </Link>
+  </article>;
 }

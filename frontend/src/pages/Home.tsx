@@ -1,127 +1,161 @@
-import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Plus } from 'lucide-react';
+import { useLayoutEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import portrait from '../assets/portrait.webp';
 import { gsap } from '../components/animations/platform';
 import { useAnimation } from '../components/animations/preferences';
-import { MaskReveal, StaggerReveal } from '../components/animations/Reveal';
+import { StaggerReveal } from '../components/animations/Reveal';
 import { ServiceArtwork } from '../components/effects/ServiceArtwork';
 import { SkillsMarquee } from '../components/effects/SkillsMarquee';
-import { Sculpture } from '../components/three/Sculpture';
+import { IndexLabel, JourneyRows } from '../components/layout/Editorial';
+import { MagneticButton } from '../components/ui/Primitives';
 import { profile, technologyGroups } from '../data/profile';
 import { projects } from '../data/projects';
-import portraitSrc from '../assets/portrait.webp';
-import { ContactSection } from '../features/contact/ContactSection';
-import { ProjectVisual } from '../features/projects/ProjectVisual';
-import type { Project } from '../types/portfolio';
+import { services } from '../data/studio';
+import { ProjectGrid, ProjectRail } from '../features/projects/ProjectShowcase';
 
-const ProjectDetailOverlay = lazy(() => import('../features/projects/ProjectDetailOverlay'));
-const services = [
-  { kind: 'hex', title: 'Frontend Development.', copy: 'Responsive, accessible interfaces with purposeful interactions and clear visual systems.' },
-  { kind: 'arches', title: 'Backend Development.', copy: 'APIs, data models and dependable server-side logic for applications that need to grow.' },
-  { kind: 'rings', title: 'Full-Stack Applications.', copy: 'Connecting the experience people see to the systems that make it work.' },
-  { kind: 'ribbon', title: 'Creative Web Experiences.', copy: 'Motion and interaction that give digital products character without slowing them down.' },
-] as const;
-
-const milestones = [
-  ['Frontend foundations', 'Built responsive interfaces with HTML, CSS and JavaScript.', 'Practiced'],
-  ['React and TypeScript', 'Developing component-based applications with typed workflows.', 'Active practice'],
-  ['Independent projects', 'Built and refined applications and interface explorations.', 'Ongoing'],
-  ['Full-stack development', 'Connecting frontend work to APIs and database design.', 'In progress'],
-  ['FixFlow', 'Developing a service operations concept and its architecture.', 'Currently building'],
-] as const;
-
-const noteIdeas = [
-  { title: 'Building FixFlow: From Idea to Architecture', category: 'Product engineering', visual: '01', summary: 'A future note on turning an operations problem into a workable data model.' },
-  { title: 'My Full-Stack Development Workflow', category: 'Process', visual: '02', summary: 'A planned walkthrough of how I approach interfaces, APIs and iteration.' },
-  { title: 'Making React Animations Perform Better', category: 'Motion', visual: '03', summary: 'A draft idea about measuring motion and keeping the main thread responsive.' },
-] as const;
-
-function SectionLabel({ children }: { children: React.ReactNode }) { return <span className="section-label">{children}</span>; }
+const stats = [
+  { label: 'Projects', value: projects.length },
+  { label: 'Live demos', value: projects.filter(({ liveUrl }) => liveUrl).length },
+  { label: 'Technologies', value: new Set(technologyGroups.flatMap(({ technologies }) => technologies.map(({ name }) => name))).size },
+];
 
 function Hero() {
   const hero = useRef<HTMLElement>(null);
-  const picture = useRef<HTMLDivElement>(null);
-  const pointerBounds = useRef<DOMRect | null>(null);
   const { enabled } = useAnimation();
+
   useLayoutEffect(() => {
     if (!enabled || !hero.current) return;
-    const portraitEntranceScale = window.matchMedia('(max-width: 650px)').matches ? 1.025 : 1.08;
-    const context = gsap.context(() => {
-      const entrance = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      entrance.from('.hero-backdrop', { clipPath: 'inset(0 0 100% 0)', duration: 1.05 })
-        .fromTo('.hero-portrait img', { clipPath: 'inset(0 0 100% 0)', scale: portraitEntranceScale }, { clipPath: 'inset(0 0 0% 0)', scale: 1, duration: 1.2, ease: 'power2.out' }, '-=.72')
-        .from('.hero-kicker, .hero-title-line, .hero-intro, .hero-actions, .hero-scroll', { y: 32, opacity: 0, stagger: .09, duration: .78 }, '-=.7');
-      gsap.to('.hero-portrait', { yPercent: 5, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .6 } });
-      gsap.to('.hero-copy-block', { yPercent: -7, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .6 } });
-      const projectHeading = document.querySelector('#projects .section-heading-editorial');
-      if (projectHeading) gsap.from(projectHeading, { y: 34, opacity: 0, duration: .85, ease: 'power3.out', scrollTrigger: { trigger: projectHeading, start: 'top 88%', once: true } });
+    const mm = gsap.matchMedia();
+    const entrance = gsap.context(() => {
+      gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity,clipPath' } })
+        .from('.studio-name-line > span', { yPercent: 110, duration: .88, stagger: .095 })
+        .from('.studio-hero-visual', { opacity: .4, clipPath: 'inset(9% 0 14% 0 round 6px)', duration: 1.05 }, '-=.77')
+        .from('.studio-hero-reveal', { y: 16, opacity: 0, duration: .59, stagger: .08 }, '-=.64');
+      mm.add('(min-width: 901px) and (pointer: fine)', () => {
+        gsap.to('.studio-portrait-image', {
+          yPercent: 4, ease: 'none',
+          scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: .7 },
+        });
+      });
     }, hero);
-    return () => context.revert();
+    return () => { mm.revert(); entrance.revert(); };
   }, [enabled]);
-  const move = (event: React.PointerEvent<HTMLElement>) => {
-    if (!enabled || event.pointerType !== 'mouse' || !picture.current) return;
-    const bounds = pointerBounds.current;
-    if (!bounds) return;
-    picture.current.style.setProperty('--pointer-x', `${((event.clientX - bounds.left) / bounds.width - .5) * 10}px`);
-    picture.current.style.setProperty('--pointer-y', `${((event.clientY - bounds.top) / bounds.height - .5) * 8}px`);
-  };
-  return <section id="home" className="cinematic-hero" ref={hero} onPointerEnter={(event) => { pointerBounds.current = event.currentTarget.getBoundingClientRect(); }} onPointerMove={move} onPointerLeave={() => { pointerBounds.current = null; picture.current?.style.setProperty('--pointer-x', '0px'); picture.current?.style.setProperty('--pointer-y', '0px'); }} aria-labelledby="hero-title">
-    <div className="hero-backdrop" />
-    <div className="hero-portrait" ref={picture}>
-      <div className="hero-portrait-visual"><img src={portraitSrc} alt="Jerahmeel Njoku wearing a grey hoodie" width={950} height={1176} fetchPriority="high" decoding="async" /></div>
-    </div>
-    <div className="hero-vignette" />
-    <div className="container-width hero-layout">
-      <div className="hero-copy-block">
-        <span className="hero-kicker">Jerahmeel Njoku / Full-Stack Developer</span>
-        <h1 id="hero-title"><span className="hero-title-line">Engineering</span>{' '}<span className="hero-title-line">Digital Experiences.</span></h1>
-        <div className="hero-bottom-row"><div className="hero-actions"><a className="action action--light" href="#projects">View my work <ArrowUpRight size={17} /></a><a className="hero-cv" href={profile.cv} download><Download size={16} /> Download CV</a></div>
-          <p className="hero-intro">I’m a full-stack developer building thoughtful, functional and reliable digital products.</p></div>
+
+  return <section id="home" ref={hero} className="studio-hero" aria-labelledby="hero-title">
+    <div className="container-width studio-hero-grid">
+      <div className="studio-hero-copy">
+        <div className="studio-hero-reveal"><IndexLabel>{profile.role}</IndexLabel></div>
+        <h1 id="hero-title" className="studio-name" aria-label={profile.name}>
+          <span className="studio-name-line" aria-hidden="true"><span>Jerahmeel</span></span>
+          <span className="studio-name-line" aria-hidden="true"><span>Njoku<span className="studio-accent">.</span></span></span>
+        </h1>
+        <p className="studio-hero-intro studio-hero-reveal">{profile.introduction}</p>
+        <div className="studio-actions studio-hero-reveal">
+          <MagneticButton href="#projects" variant="primary" className="studio-button">See my work <ArrowDownRight size={16} aria-hidden="true" /></MagneticButton>
+          <MagneticButton href={profile.cv} target="_blank" rel="noopener noreferrer" className="studio-button">View my CV <ArrowUpRight size={16} aria-hidden="true" /></MagneticButton>
+        </div>
       </div>
-      <a className="hero-scroll" href="#projects">Scroll to explore <ArrowDown size={17} /></a>
+      <div className="studio-hero-visual">
+        <div className="studio-portrait-frame">
+          <span className="studio-portrait-orbit" aria-hidden="true" />
+          <Plus className="studio-portrait-cross" size={30} strokeWidth={1} aria-hidden="true" />
+          <img className="studio-portrait-image" src={portrait} width={950} height={1176} alt="Jerahmeel Njoku wearing a grey hoodie" fetchPriority="high" decoding="async" />
+          <span className="studio-portrait-caption" aria-hidden="true">WEBSY / PORTRAIT</span>
+        </div>
+      </div>
+      <div className="studio-hero-bottom studio-hero-reveal">
+        <a className="studio-scroll-link" href="#showcase">Explore the portfolio <ArrowDown size={16} aria-hidden="true" /></a>
+        <dl className="studio-stats">
+          {stats.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{String(value).padStart(2, '0')}</dd></div>)}
+        </dl>
+      </div>
     </div>
   </section>;
 }
 
-function SelectedWork({ onSelect }: { onSelect: (project: Project) => void }) {
-  return <section id="projects" className="section projects-section container-width" aria-labelledby="projects-title">
-    <div className="section-heading-editorial"><SectionLabel>Selected work</SectionLabel><div><h2 id="projects-title">A Selection of<br />My Best Work.</h2><p>Real projects, evolving ideas and the details behind each build.</p></div><a className="small-action" href="#project-list">View all projects</a></div>
-    <div id="project-list" className="project-sequence">{projects.map((project, index) => <MaskReveal key={project.slug} className="project-entry-wrap"><article className="project-entry" style={{ '--project-color': project.accent } as React.CSSProperties}>
-      <motion.button layoutId={`project-image-${project.slug}`} type="button" className="project-preview" onClick={() => onSelect(project)} aria-label={`View ${project.title} project details`}>
-        <ProjectVisual project={project} priority={index === 0} /><span className="preview-corner">View work <ArrowUpRight size={16} /></span>
-      </motion.button>
-      <div className="project-caption"><div><span className="project-category">{project.category} / {project.status}</span><h3>{project.title}</h3><p>{project.summary}</p></div><div className="project-caption-end"><span>{project.stack.slice(0, 3).join(' / ')}</span><button type="button" className="text-action" onClick={() => onSelect(project)}>View work <ArrowUpRight size={16} /></button></div></div>
-    </article></MaskReveal>)}</div>
+function SelectedWork() {
+  return <section id="projects" className="studio-section studio-work" aria-labelledby="projects-title">
+    <div className="container-width">
+      <div className="studio-section-heading">
+        <IndexLabel>01 / SELECTED WORK</IndexLabel>
+        <h2 id="projects-title">Selected<br />work<span className="studio-accent">.</span></h2>
+        <p className="studio-lead">Interfaces, applications, and the engineering decisions behind them.</p>
+      </div>
+      <div id="project-list"><ProjectGrid projects={projects} staggered /></div>
+      <div className="studio-section-end">
+        <MagneticButton to="/projects" className="studio-button">See all projects <ArrowUpRight size={17} aria-hidden="true" /></MagneticButton>
+      </div>
+    </div>
   </section>;
 }
 
-function Services() { return <section id="services" className="section services-section" aria-labelledby="services-title"><div className="container-width"><SectionLabel>What I do</SectionLabel><h2 id="services-title">Creative Solutions<br />That Work.</h2><StaggerReveal className="services-grid">{services.map(({ kind, title, copy }) => <article className="service-item" key={kind}><ServiceArtwork kind={kind} /><h3>{title}</h3><p>{copy}</p></article>)}</StaggerReveal></div></section>; }
+function Services() {
+  return <section id="services" className="studio-section studio-services" aria-labelledby="services-title">
+    <div className="container-width">
+      <div className="studio-section-heading">
+        <IndexLabel>02 / SERVICES</IndexLabel>
+        <h2 id="services-title">What I can<br />build<span className="studio-accent">.</span></h2>
+      </div>
+      <StaggerReveal className="studio-service-list">
+        {services.map(({ title, art, description }, index) => <details className="studio-service-row" open={index === 0} key={title}>
+          <summary>
+            <span className="studio-service-number">{String(index + 1).padStart(2, '0')}</span>
+            <span className="studio-service-title">{title}</span>
+            <span className="studio-service-toggle"><Plus size={21} strokeWidth={1.5} aria-hidden="true" /></span>
+          </summary>
+          <div className="studio-service-content"><p>{description}</p><ServiceArtwork kind={art} /></div>
+        </details>)}
+      </StaggerReveal>
+      <div className="studio-service-end">
+        <p>Choose a starting point for your next website or application.</p>
+        <MagneticButton to="/packages" className="studio-button">Explore packages <ArrowUpRight size={17} aria-hidden="true" /></MagneticButton>
+      </div>
+    </div>
+  </section>;
+}
 
-function About() { return <section id="about" className="section about-section container-width" aria-labelledby="about-title"><div className="about-lead"><SectionLabel>About me</SectionLabel><div><h2 id="about-title">A developer who loves<br />building <em>useful things.</em></h2><p>I’m Jerahmeel Njoku, an entry-level full-stack developer focused on practical, responsive and reliable digital applications. I enjoy the space where clear design meets working code.</p><a href={profile.cv} className="text-action" download>Download CV <Download size={16} /></a></div></div><div className="about-detail"><p>Frontend engineering, backend development, full-stack applications, creative motion and continuous learning shape the way I work. I’m also exploring mobile application development.</p><div className="about-skill-list">{technologyGroups.map(({ title, technologies }) => <div key={title}><h3>{title}</h3><p>{technologies.map((tech) => tech.name).join(' · ')}</p></div>)}</div></div></section>; }
+function Experience() {
+  return <section id="milestones" className="studio-section studio-experience" aria-labelledby="experience-title">
+    <div className="container-width">
+      <div className="studio-section-heading">
+        <IndexLabel>03 / EXPERIENCE</IndexLabel>
+        <h2 id="experience-title">The development<br />journey<span className="studio-accent">.</span></h2>
+        <p className="studio-lead">Project experience from learning the web foundations to building full-stack applications.</p>
+      </div>
+      <JourneyRows />
+      <div id="about" className="studio-service-end">
+        <p>I’m an entry-level full-stack developer building practical, responsive digital products.</p>
+        <div className="studio-actions">
+          <MagneticButton to="/about" className="studio-button">About me <ArrowUpRight size={17} aria-hidden="true" /></MagneticButton>
+          <a href={profile.cv} className="studio-text-link" download>Download CV <ArrowDown size={15} aria-hidden="true" /></a>
+        </div>
+      </div>
+    </div>
+  </section>;
+}
 
-function Milestones() { return <section id="milestones" className="section milestones-section" aria-labelledby="milestones-title"><div className="container-width"><SectionLabel>The journey</SectionLabel><h2 id="milestones-title">Certifications &<br />Development Milestones.</h2><p className="section-intro">Progress is measured in what I can build, explain and improve.</p><StaggerReveal className="milestone-list">{milestones.map(([title, copy, status]) => <div className="milestone-row" key={title}><h3>{title}</h3><p>{copy}</p><span>{status}</span></div>)}</StaggerReveal></div></section>; }
-
-function Philosophy() { return <section id="philosophy" className="section philosophy-section container-width" aria-labelledby="philosophy-title"><SectionLabel>Point of view</SectionLabel><h2 id="philosophy-title">How I Approach Development.</h2><div className="philosophy-layout"><div className="philosophy-art" aria-hidden="true"><Sculpture kind="hero" /></div><blockquote><p>“I believe great digital products should combine thoughtful design, reliable engineering and a meaningful user experience.”</p><footer>Jerahmeel Njoku <span>— Full-Stack Developer</span></footer></blockquote></div></section>; }
-
-function Notes() { return <section id="notes" className="section notes-section container-width" aria-labelledby="notes-title"><div className="notes-head"><SectionLabel>In the notebook</SectionLabel><h2 id="notes-title">From My Desk:<br />Engineering Notes.</h2><p>Ideas in development. Articles will appear here once they are written and ready to share.</p></div><StaggerReveal className="notes-grid">{noteIdeas.map((note) => <article className="note-item" key={note.title}><div className="note-visual" aria-hidden="true"><span>{note.visual}</span><i /></div><span className="note-category">{note.category} / Draft idea</span><h3>{note.title}</h3><p>{note.summary}</p></article>)}</StaggerReveal></section>; }
+function Notes() {
+  return <section id="notes" className="container-width studio-notes" aria-labelledby="notes-title">
+    <details>
+      <summary><span id="notes-title">Engineering notes</span><Plus size={20} aria-hidden="true" /></summary>
+      <ul>
+        <li><Link to="/projects/fixflow">Building FixFlow: From Idea to Architecture</Link><span>Draft idea</span></li>
+        <li>My Full-Stack Development Workflow<span>Draft idea</span></li>
+        <li>Making React Animations Perform Better<span>Draft idea</span></li>
+      </ul>
+    </details>
+  </section>;
+}
 
 export default function Home() {
-  const [selected, setSelected] = useState<Project | null>(null);
-  useEffect(() => {
-    if (!location.hash) return;
-    const frame = requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'auto' }));
-    return () => cancelAnimationFrame(frame);
-  }, []);
   return <>
     <Hero />
-    <SelectedWork onSelect={setSelected} />
+    <ProjectRail projects={projects} />
+    <SelectedWork />
     <Services />
-    <About />
-    <Milestones />
-    <Philosophy />
-    <Notes />
+    <Experience />
     <SkillsMarquee />
-    <ContactSection />
-    <AnimatePresence>{selected && <Suspense fallback={null}><ProjectDetailOverlay project={selected} onClose={() => setSelected(null)} /></Suspense>}</AnimatePresence>
+    <Notes />
   </>;
 }
